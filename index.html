@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASD — Révision Examen | Algorithmique et Structures de Données</title>
+<script>
+(function(){
+  try{
+    var saved=localStorage.getItem('asd-theme');
+    var sysDark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.setAttribute('data-theme', saved || (sysDark?'dark':'light'));
+  }catch(e){document.documentElement.setAttribute('data-theme','light');}
+})();
+</script>
+<style>
+/* ===== Apple-style design system ===== */
+:root{
+  --accent:#0071e3; --accent-press:#0077ED;
+  --ok:#1d9d63; --ok-bg:rgba(29,157,99,.10);
+  --bad:#d70015; --bad-bg:rgba(215,0,21,.10);
+  --warn:#b25e00; --warn-bg:rgba(178,94,0,.10);
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 4px 24px rgba(0,0,0,.06);
+  --shadow-hover:0 8px 32px rgba(0,0,0,.10);
+}
+/* Light (default) */
+html[data-theme="light"]{
+  --bg:#f5f5f7; --bg-elevated:#ffffff; --surface:#ffffff; --surface-2:#f5f5f7;
+  --text:#1d1d1f; --muted:#6e6e73; --border:#d2d2d7; --border-soft:#e8e8ed;
+  --nav-bg:rgba(255,255,255,.72); --hero:linear-gradient(180deg,#fbfbfd,#f5f5f7);
+  --code-bg:#1d1d1f; --code-text:#f5f5f7; --code-k:#79b8ff; --code-c:#8b97a6; --code-s:#9ee6a8;
+  --chip-bg:#f0f0f4; --accent2:#6e3ad6;
+}
+/* Dark */
+html[data-theme="dark"]{
+  --bg:#000000; --bg-elevated:#1c1c1e; --surface:#1c1c1e; --surface-2:#2c2c2e;
+  --text:#f5f5f7; --muted:#98989d; --border:#3a3a3c; --border-soft:#2c2c2e;
+  --nav-bg:rgba(20,20,22,.72); --hero:linear-gradient(180deg,#1c1c1e,#000);
+  --code-bg:#0d0d0f; --code-text:#e6e6ea; --code-k:#6cb6ff; --code-c:#7a8290; --code-s:#9ee6a8;
+  --chip-bg:#2c2c2e; --accent:#2997ff; --accent2:#a98bff;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased;transition:background .4s ease,color .4s ease}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+header.hero{position:relative;padding:64px 20px 44px;text-align:center;background:var(--hero);border-bottom:1px solid var(--border-soft)}
+header.hero h1{margin:0 0 10px;font-size:2.6rem;letter-spacing:-.02em;font-weight:700}
+header.hero p{margin:5px 0;color:var(--muted);font-size:1.02rem}
+.badge{display:inline-block;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:5px 16px;font-size:.8rem;color:var(--accent);margin-top:14px;font-weight:600;box-shadow:var(--shadow)}
+/* theme toggle */
+.theme-toggle{position:absolute;top:20px;right:20px;width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;font-size:1.15rem;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow);transition:.2s}
+.theme-toggle:hover{transform:scale(1.06);box-shadow:var(--shadow-hover)}
+nav.tabs{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;padding:11px;background:var(--nav-bg);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--border-soft)}
+nav.tabs button{background:transparent;color:var(--text);border:none;padding:8px 17px;border-radius:980px;cursor:pointer;font-size:.92rem;transition:.2s;font-weight:500}
+nav.tabs button:hover{background:var(--surface-2)}
+nav.tabs button.active{background:var(--accent);color:#fff;font-weight:600}
+main{max-width:1000px;margin:0 auto;padding:40px 22px 96px}
+section.page{display:none;animation:fade .45s cubic-bezier(.16,1,.3,1)}
+section.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+h2.title{font-size:2rem;letter-spacing:-.02em;font-weight:700;margin:0 0 8px}
+.chip{display:inline-block;background:var(--chip-bg);border-radius:980px;padding:3px 12px;font-size:.78rem;color:var(--muted);margin:2px;font-weight:500}
+.accordion{border:1px solid var(--border-soft);border-radius:var(--radius);overflow:hidden;margin-bottom:14px;background:var(--surface);box-shadow:var(--shadow)}
+.accordion>.head{padding:18px 22px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:1.08rem;background:var(--surface);transition:.2s}
+.accordion>.head:hover{background:var(--surface-2)}
+.accordion>.head .num{color:var(--accent);font-weight:700;margin-right:10px}
+.accordion>.body{max-height:0;overflow:hidden;transition:max-height .4s ease;padding:0 22px}
+.accordion.open>.body{max-height:8000px;padding:4px 22px 22px}
+.accordion .arrow{transition:.3s;color:var(--muted)}
+.accordion.open .arrow{transform:rotate(180deg)}
+h4{color:var(--text);margin:20px 0 6px;font-size:1.05rem;font-weight:600}
+ul{margin:6px 0 6px 0;padding-left:22px}
+li{margin:4px 0}
+code,.kw{background:var(--surface-2);padding:2px 7px;border-radius:6px;font-family:"SF Mono",ui-monospace,'Consolas',monospace;font-size:.86em;color:var(--accent)}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px 18px;overflow-x:auto;font-family:"SF Mono",ui-monospace,'Consolas',monospace;font-size:.85rem;color:var(--code-text);line-height:1.55}
+pre code,pre .kw{background:transparent;color:inherit;padding:0}
+pre .c{color:var(--code-c);font-style:italic}
+pre .k{color:var(--code-k);font-weight:600}
+pre .s{color:var(--code-s)}
+.note{background:var(--surface-2);border-left:3px solid var(--accent);padding:12px 16px;border-radius:8px;margin:12px 0}
+.warn{background:var(--warn-bg);border-left:3px solid var(--warn);padding:12px 16px;border-radius:8px;margin:12px 0}
+table{width:100%;border-collapse:separate;border-spacing:0;margin:14px 0;font-size:.9rem;border:1px solid var(--border-soft);border-radius:var(--radius-sm);overflow:hidden}
+th,td{border-bottom:1px solid var(--border-soft);padding:10px 12px;text-align:left}
+tr:last-child td{border-bottom:none}
+th{background:var(--surface-2);color:var(--text);font-weight:600}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.flip{perspective:1400px;height:200px;cursor:pointer}
+.flip-inner{position:relative;width:100%;height:100%;transition:transform .6s cubic-bezier(.16,1,.3,1);transform-style:preserve-3d}
+.flip.flipped .flip-inner{transform:rotateY(180deg)}
+.flip-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;border:1px solid var(--border-soft);overflow:auto;box-shadow:var(--shadow)}
+.flip-front{background:var(--surface)}
+.flip-front .cat{font-size:.72rem;color:var(--accent);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.flip-front .q{font-size:1.06rem;font-weight:600;margin-top:auto;margin-bottom:auto;display:flex;align-items:center;justify-content:center;text-align:center;flex:1}
+.flip-front .hint{font-size:.72rem;color:var(--muted);text-align:center}
+.flip-back{background:var(--accent);color:#fff;transform:rotateY(180deg);font-size:.9rem;border-color:transparent}
+.qcm-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.qcm-controls select,.qcm-controls button{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:9px 16px;border-radius:980px;cursor:pointer;font-size:.9rem;font-weight:500;transition:.2s}
+.qcm-controls select:hover,.qcm-controls button:hover{border-color:var(--accent)}
+.qcm-controls button.primary{background:var(--accent);border:none;color:#fff;font-weight:600}
+.qcm-controls button.primary:hover{background:var(--accent-press)}
+.scorebar{position:sticky;top:58px;z-index:40;background:var(--nav-bg);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border:1px solid var(--border-soft);border-radius:var(--radius-sm);padding:12px 18px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;font-weight:600;box-shadow:var(--shadow)}
+.scorebar .pct{color:var(--accent)}
+.q{background:var(--surface);border:1px solid var(--border-soft);border-radius:var(--radius);padding:18px 20px;margin-bottom:14px;box-shadow:var(--shadow)}
+.q .qtop{display:flex;gap:10px;align-items:baseline}
+.q .qn{color:var(--accent);font-weight:700;white-space:nowrap}
+.q .qtag{font-size:.7rem;background:var(--chip-bg);border-radius:980px;padding:2px 10px;color:var(--muted);margin-left:auto;font-weight:500}
+.q .qtext{font-weight:500;margin:6px 0 12px}
+.opt{display:block;border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px 15px;margin:8px 0;cursor:pointer;transition:.18s;background:var(--bg-elevated)}
+.opt:hover{border-color:var(--accent);background:var(--surface-2)}
+.opt.sel{border-color:var(--accent);background:var(--surface-2)}
+.opt.correct{border-color:var(--ok);background:var(--ok-bg)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.opt .letter{display:inline-block;width:26px;height:26px;line-height:26px;text-align:center;border-radius:8px;background:var(--chip-bg);margin-right:11px;font-weight:600;font-size:.8rem}
+.explain{margin-top:12px;padding:13px 16px;border-radius:var(--radius-sm);background:var(--ok-bg);border-left:3px solid var(--ok);font-size:.9rem;display:none}
+.explain.show{display:block}
+.explain .lbl{color:var(--ok);font-weight:600}
+.explain.detailed{background:var(--surface-2);border-left-color:var(--accent2)}
+.detailed-badge{font-size:.64rem;background:var(--accent2);color:#fff;border-radius:980px;padding:2px 8px;margin-left:6px;vertical-align:middle;font-weight:600}
+.footer{text-align:center;color:var(--muted);font-size:.84rem;padding:36px 12px}
+.intro-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:24px}
+.intro-card{background:var(--surface);border:1px solid var(--border-soft);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);transition:.25s}
+.intro-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover)}
+.intro-card h3{margin:0 0 8px;font-size:1.15rem;font-weight:600}
+.intro-card p{margin:0;color:var(--muted);font-size:.92rem}
+.solution-toggle{background:var(--surface-2);border:1px solid var(--border);color:var(--accent);padding:8px 16px;border-radius:980px;cursor:pointer;font-weight:600;font-size:.85rem;transition:.2s}
+.solution-toggle:hover{border-color:var(--accent)}
+.solution-body{display:none;margin-top:10px}
+.solution-body.show{display:block}
+/* ===== Responsive ===== */
+body{overflow-wrap:break-word;word-break:break-word}
+@media(max-width:640px){
+  /* nav becomes a single horizontally-scrollable row */
+  nav.tabs{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;gap:4px;padding:8px 10px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  nav.tabs::-webkit-scrollbar{display:none}
+  nav.tabs button{white-space:nowrap;flex:0 0 auto}
+  header.hero{padding:52px 16px 34px}
+  header.hero h1{font-size:1.8rem}
+  main{padding:26px 14px 64px}
+  h2.title{font-size:1.55rem}
+  .scorebar{top:53px}
+  .q .qtop{flex-wrap:wrap}
+  .q .qtag{margin-left:0}
+}
+@media(max-width:430px){
+  header.hero{padding:46px 13px 30px}
+  header.hero h1{font-size:1.5rem;letter-spacing:-.01em}
+  header.hero p{font-size:.88rem}
+  .badge{font-size:.74rem}
+  .theme-toggle{top:13px;right:13px;width:40px;height:40px;font-size:1.05rem}
+  main{padding:20px 12px 52px}
+  h2.title{font-size:1.35rem}
+  .accordion>.head{padding:15px 16px;font-size:1rem}
+  .accordion>.body{padding:0 16px}
+  .accordion.open>.body{padding:4px 16px 18px}
+  .q{padding:15px 15px}
+  .opt{padding:10px 12px}
+  .opt .letter{width:23px;height:23px;line-height:23px;margin-right:9px}
+  .scorebar{flex-wrap:wrap;gap:4px;font-size:.84rem;padding:10px 13px;text-align:left}
+  pre{font-size:.77rem;padding:12px 13px}
+  code,.kw{font-size:.82em}
+  table{font-size:.8rem}
+  th,td{padding:7px 9px}
+  .cards-grid{grid-template-columns:1fr;gap:14px}
+  .intro-grid{grid-template-columns:1fr}
+  .qcm-controls{gap:8px}
+  .qcm-controls select,.qcm-controls button{padding:8px 13px;font-size:.85rem}
+}
+@media(max-width:360px){
+  header.hero h1{font-size:1.38rem}
+  header.hero p{font-size:.84rem}
+  nav.tabs button{padding:7px 12px;font-size:.85rem}
+  main{padding:18px 10px 48px}
+  h2.title{font-size:1.28rem}
+  .accordion>.head{font-size:.95rem}
+  pre{font-size:.73rem;padding:11px 11px;border-radius:10px}
+  .flip{height:225px}
+  .q .qtext,.opt{font-size:.92rem}
+  .solution-toggle{padding:8px 13px;font-size:.82rem}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-toggle" id="themeToggle" aria-label="Changer de thème" title="Mode clair / sombre">🌙</button>
+  <h1>Algorithmique et Structures de Données</h1>
+  <p>Pack de révision complet — Examen 1ʳᵉ année ingénieur · iTeam University</p>
+  <p style="font-size:.85rem">Résumé des cours · Fiches de révision · 60 QCM corrigés · Exercices TD · Examen 2025 corrigé</p>
+  <span class="badge">7 chapitres · 6 séries de TD</span>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="accueil" class="active">🏠 Accueil</button>
+  <button data-tab="resume">📘 Résumé des cours</button>
+  <button data-tab="fiches">🃏 Fiches de révision</button>
+  <button data-tab="qcm">❓ QCM (60)</button>
+  <button data-tab="exos">✏️ Exercices</button>
+  <button data-tab="examen">📝 Examen corrigé</button>
+</nav>
+
+<main>
+<section class="page active" id="accueil">
+  <h2 class="title">Bienvenue dans ton pack de révision</h2>
+  <p>Tout le module <strong>ASD</strong> est résumé ici, prêt pour l'examen. Clique sur les onglets en haut pour naviguer. Voici ce que contient ce document :</p>
+  <div class="intro-grid">
+    <div class="intro-card"><h3>📘 Résumé</h3><p>Les 7 chapitres expliqués et synthétisés : algorithme, conditionnelles, itératives, tableaux, chaînes, fonctions/procédures, enregistrements.</p></div>
+    <div class="intro-card"><h3>🃏 Fiches</h3><p>Cartes recto-verso : une notion, une réponse. Clique pour retourner la carte. Idéal pour réviser vite.</p></div>
+    <div class="intro-card"><h3>❓ QCM</h3><p>60 questions interactives à choix multiple. Correction immédiate, score automatique, 20 questions avec explication détaillée.</p></div>
+    <div class="intro-card"><h3>✏️ Exercices</h3><p>Exercices inspirés des TD1 à TD6 + exercices « type examen » (récursivité, enregistrements), solutions complètes à dérouler.</p></div>
+    <div class="intro-card"><h3>📝 Examen corrigé</h3><p>L'examen 2025-2026 (Mme Ben Salem) entièrement corrigé : somme des chiffres (itératif/récursif + trace) et le problème « Gestion du Club Sportif » question par question.</p></div>
+  </div>
+  <div class="note" style="margin-top:24px">
+    <strong>Programme de l'examen (objectifs spécifiques)</strong>
+    <ul>
+      <li><strong>Os1</strong> : structure d'un algorithme · <strong>Os2</strong> : types et actions simples</li>
+      <li><strong>Os3</strong> : structures alternatives (Si / Selon) · <strong>Os4</strong> : structures itératives (Pour / Tant que / Répéter)</li>
+      <li><strong>Os5–Os7</strong> : tableaux 1D et matrices · chaînes de caractères · fonctions & procédures · enregistrements</li>
+    </ul>
+  </div>
+  <div class="warn"><strong>Conseil de révision :</strong> lis d'abord le Résumé, teste-toi avec les Fiches, valide avec le QCM (vise &gt; 80 %), puis entraîne-toi sur les Exercices sans regarder la solution.</div>
+</section>
+
+<section class="page" id="resume">
+  <h2 class="title">Résumé des cours</h2>
+  <p style="color:var(--muted)">Clique sur un chapitre pour le dérouler.</p>
+
+  <div class="accordion open"><div class="head"><span><span class="num">Ch.1</span>Notions de base, types et actions simples</span><span class="arrow">▾</span></div>
+  <div class="body">
+    <h4>Qu'est-ce qu'un algorithme ?</h4>
+    <p>Le mot vient du mathématicien arabe <strong>Al-Khawarizmi</strong>. Un <strong>algorithme</strong> est une suite finie d'opérations exécutées dans un ordre donné pour accomplir une tâche / résoudre un problème.</p>
+    <p>Ses 4 caractéristiques : <span class="chip">Clarté (pas d'ambiguïté)</span> <span class="chip">Déterminisme (même résultat partout)</span> <span class="chip">Fini (il se termine)</span> <span class="chip">Efficacité (minimum de ressources)</span></p>
+    <h4>Structure générale</h4>
+    <pre><span class="k">ALGORITHME</span> &lt;nom&gt;
+<span class="k">CONST</span>   &lt;définition des constantes&gt;
+<span class="k">TYPE</span>    &lt;définition des types&gt;
+<span class="k">VAR</span>     &lt;définition des variables&gt;
+<span class="k">DEBUT</span>
+   &lt;instructions&gt;
+<span class="k">FIN</span></pre>
+    <p>En <strong>langage C</strong>, le programme principal est la fonction <code>main()</code> ; on inclut les bibliothèques avec <code>#include &lt;stdio.h&gt;</code>. Les commentaires : <code>/* ... */</code> ou <code>// ...</code>. <strong>C distingue majuscules et minuscules</strong> ; les mots réservés (for, while, return…) s'écrivent en minuscules.</p>
+    <h4>Variable et Constante</h4>
+    <ul>
+      <li><strong>Variable</strong> = emplacement mémoire qui peut changer de valeur. Caractérisée par : <em>nom, type, contenu</em>. Déclaration : <code>&lt;nom&gt; : &lt;type&gt;</code> dans la partie VAR.</li>
+      <li><strong>Constante</strong> = valeur inchangée durant tout l'algorithme. Caractérisée par : <em>nom, valeur</em>. Déclarée dans CONST. Ex : <code>pi = 3.14</code>.</li>
+    </ul>
+    <h4>Les types de données</h4>
+    <table><tr><th>Type</th><th>Contenu / opérations</th></tr>
+    <tr><td><strong>entier</strong></td><td>sous-ensemble de ℤ. Opérateurs : + − * / ; <code>DIV</code> (quotient entier), <code>MOD</code> (reste), <code>**</code> (puissance)</td></tr>
+    <tr><td><strong>réel</strong></td><td>sous-ensemble de ℝ. + − * / ** et comparaisons (&lt; &lt;= &gt; &gt;= = &lt;&gt;)</td></tr>
+    <tr><td><strong>caractère</strong></td><td>noté entre apostrophes : <code>'a'</code>. Fonctions : <code>ORD('A')=65</code>, <code>CHR(97)='a'</code>, <code>Succ</code>, <code>Pred</code></td></tr>
+    <tr><td><strong>booléen</strong></td><td>Vrai / Faux. Opérateurs : NON, ET, OU, OUEX (ou exclusif)</td></tr>
+    </table>
+    <p>Fonctions arithmétiques standard : <code>TRONC(5,3)=5</code>, <code>ARRONDI(5,8)=6</code>, <code>ABS(-8)=8</code>, <code>CARRE(x)</code>, <code>RACINE(x)</code> (x≥0), <code>SIN</code>, <code>EXP</code>.</p>
+    <div class="note">Types C et tailles : <code>int</code> (4o), <code>short</code> (2o), <code>long</code> (4o), <code>char</code> (1o), <code>float</code> (4o), <code>double</code> (8o). <code>unsigned</code> = uniquement positifs.</div>
+    <h4>Les 3 actions simples</h4>
+    <ul>
+      <li><strong>Affectation</strong> : <code>variable ← expression</code>. La droite est évaluée puis rangée dans la variable (types compatibles). En C : <code>var = expr;</code></li>
+      <li><strong>Lecture / Entrée</strong> : <code>lire(var)</code> — depuis le clavier. En C : <code>scanf("%d", &amp;a);</code></li>
+      <li><strong>Écriture / Sortie</strong> : <code>écrire(exp1, exp2, …)</code> — vers l'écran. En C : <code>printf("Resultat = %d", x);</code></li>
+    </ul>
+    <pre><span class="c">// Somme de deux entiers a et b</span>
+<span class="k">Algorithme</span> somme_AB
+<span class="k">Var</span> a, b, S : entier
+<span class="k">Début</span>
+   écrire("Saisir a : ") ; lire(a)
+   écrire("Saisir b : ") ; lire(b)
+   S ← a + b
+   écrire("La somme est ", S)
+<span class="k">Fin</span></pre>
+  </div></div>
+
+  <div class="accordion"><div class="head"><span><span class="num">Ch.2</span>Structures de contrôle conditionnelles (Si / Selon)</span><span class="arrow">▾</span></div>
+  <div class="body">
+    <p>Certains problèmes exigent de choisir entre plusieurs traitements : à un instant donné, l'exécution d'un traitement <strong>exclut</strong> les autres. On utilise une <strong>structure conditionnelle (alternative)</strong>.</p>
+    <h4>1. Choix simple</h4>
+    <p>Un traitement s'exécute <em>si</em> la condition est vraie, sinon rien.</p>
+    <pre><span class="k">SI</span> (condition) <span class="k">ALORS</span>
+   &lt;traitement&gt;
+<span class="k">FINSI</span>           <span class="c">// C : if(cond){ ... }</span></pre>
+    <h4>2. Choix complet (Si … Sinon)</h4>
+    <p>Un traitement si vrai, <strong>un autre</strong> si faux.</p>
+    <pre><span class="k">SI</span> (A&gt;B) <span class="k">ALORS</span> MAX ← A
+<span class="k">SINON</span> MAX ← B
+<span class="k">FINSI</span>           <span class="c">// C : if(A&gt;B){MAX=A;} else {MAX=B;}</span></pre>
+    <h4>3. Choix imbriqués</h4>
+    <p>Au moins un des traitements contient lui-même une structure conditionnelle. Exemple type : équation du second degré.</p>
+    <pre><span class="k">Lire</span>(a,b,c)
+delta ← b*b - 4*a*c
+<span class="k">Si</span> (delta&lt;0) <span class="k">alors</span> écrire("pas de solution")
+<span class="k">Sinon</span>
+   <span class="k">si</span> (delta=0) <span class="k">alors</span> écrire("x = ", -b/(2*a))
+   <span class="k">sinon</span> écrire("x1=",(-b-racine(delta))/(2*a)," x2=",(-b+racine(delta))/(2*a))
+   <span class="k">Finsi</span>
+<span class="k">Finsi</span></pre>
+    <h4>4. Choix multiple (Selon / switch)</h4>
+    <p>Quand on teste UNE variable contre plusieurs valeurs. Évite d'enchaîner plusieurs <code>Si</code> indépendants (lourds car tous testés).</p>
+    <pre><span class="k">SELON</span> (nomvar) <span class="k">faire</span>
+   val1      : &lt;Traitement1&gt;
+   val2,val3 : &lt;Traitement2&gt;     <span class="c">// mêmes traitements groupés</span>
+   val4..val8: &lt;Traitement3&gt;     <span class="c">// plage de valeurs</span>
+   <span class="k">Sinon</span> : &lt;Traitement_exception&gt;
+<span class="k">FINSELON</span></pre>
+    <div class="warn"><strong>Règles importantes du SELON :</strong> nomvar et les valeurs doivent être de <strong>même type</strong> ; seuls les types <strong>entier</strong> et <strong>caractère</strong> sont autorisés ; nomvar doit être connue avant. En C (<code>switch</code>) : <code>break;</code> obligatoire après chaque <code>case</code> pour ne pas tomber dans le suivant ; <code>default</code> = sinon.</div>
+  </div></div>
+
+  <div class="accordion"><div class="head"><span><span class="num">Ch.3</span>Structures de contrôle itératives (boucles)</span><span class="arrow">▾</span></div>
+  <div class="body">
+    <p>Une <strong>boucle</strong> répète une ou plusieurs instructions. Le nombre de répétitions peut être connu d'avance ou dépendre d'une condition d'arrêt. Trois formes : <strong>Pour</strong>, <strong>Tant que</strong>, <strong>Répéter</strong>. Les boucles peuvent être <em>imbriquées</em> ou <em>successives</em>.</p>
+    <h4>1. POUR … FAIRE (nombre connu)</h4>
+    <pre><span class="k">POUR</span> Compteur <span class="k">DE</span> début <span class="k">A</span> fin [<span class="k">PAS</span> incrément] <span class="k">FAIRE</span>
+   &lt;traitement&gt;
+<span class="k">FINPOUR</span></pre>
+    <ul>
+      <li>Le compteur est <strong>incrémenté automatiquement</strong> (pas par défaut = 1).</li>
+      <li>Si début = fin → la boucle s'exécute <strong>une seule fois</strong>.</li>
+      <li>Pas négatif → début doit être &gt; fin, sinon la boucle ne tourne jamais.</li>
+    </ul>
+    <pre><span class="k">POUR</span> Compteur <span class="k">De</span> 1 <span class="k">A</span> 10 <span class="k">FAIRE</span>
+   lire(Nombre)
+   Carré ← Nombre * Nombre
+   écrire("carré = ", Carré)
+<span class="k">FINPOUR</span></pre>
+    <h4>2. RÉPÉTER … JUSQU'À (≥ 1 fois)</h4>
+    <pre><span class="k">RÉPÉTER</span>
+   &lt;traitement&gt;
+<span class="k">JUSQU'À</span> (condition d'arrêt)</pre>
+    <ul>
+      <li>La condition est testée <strong>après</strong> le traitement → exécuté <strong>au moins une fois</strong>.</li>
+      <li>On s'arrête quand la condition devient <strong>vraie</strong>.</li>
+      <li>Nombre de répétitions inconnu à l'avance.</li>
+    </ul>
+    <h4>3. TANT QUE … FAIRE (≥ 0 fois)</h4>
+    <pre><span class="k">TANT QUE</span> (condition) <span class="k">FAIRE</span>
+   &lt;traitement&gt;
+<span class="k">FINTANTQUE</span></pre>
+    <ul>
+      <li>La condition est testée <strong>avant</strong> le traitement → peut s'exécuter <strong>zéro fois</strong>.</li>
+      <li>On continue tant que la condition est <strong>vraie</strong>.</li>
+    </ul>
+    <div class="note"><strong>À retenir (différence clé) :</strong> <code>Répéter</code> = condition à la fin, au moins 1 passage, s'arrête quand VRAI. <code>Tant que</code> = condition au début, 0 ou plusieurs passages, continue tant que VRAI. <code>Pour</code> = quand le nombre d'itérations est connu.</div>
+    <div class="warn">Si la condition n'est jamais modifiée dans le corps de la boucle → <strong>boucle infinie</strong>.</div>
+  </div></div>
+
+  <div class="accordion"><div class="head"><span><span class="num">Ch.4</span>Les tableaux (vecteurs &amp; matrices)</span><span class="arrow">▾</span></div>
+  <div class="body">
+    <p>Un <strong>tableau</strong> est une structure regroupant plusieurs éléments <strong>de même type</strong>, repérés par un <strong>indice</strong> entier, sous un identificateur unique. Chaque élément est accessible en lecture et écriture.</p>
+    <p>Un tableau est caractérisé par : <span class="chip">nom</span> <span class="chip">taille</span> <span class="chip">dimension</span> <span class="chip">type des éléments</span></p>
+    <h4>Tableau à 1 dimension (vecteur)</h4>
+    <pre><span class="k">VAR</span> nom : <span class="k">Tableau</span>[Borne_inf .. Borne_sup] <span class="k">de</span> type_élément
+<span class="c">// ou via un TYPE :</span>
+<span class="k">TYPE</span> TAB = <span class="k">Tableau</span>['A'..'Z'] <span class="k">d'</span>entier
+<span class="k">VAR</span>  NOTES : <span class="k">Tableau</span>[1..30] <span class="k">de</span> Réel
+     T : TAB</pre>
+    <p>Accès à un élément : <code>nom[indice]</code> avec borne_inf ≤ indice ≤ borne_sup. Ex : <code>NOTES[3] ← 12,5</code>.</p>
+    <pre><span class="c">// Remplir 10 entiers impairs et afficher leur somme</span>
+S ← 0
+<span class="k">POUR</span> i <span class="k">DE</span> 1 <span class="k">A</span> 10 <span class="k">FAIRE</span>
+   T[i] ← 2*i - 1
+   S ← S + T[i]
+<span class="k">FINPOUR</span>
+écrire("somme = ", S)</pre>
+    <h4>Tableau à 2 dimensions (matrice)</h4>
+    <pre><span class="k">VAR</span> nom : <span class="k">Tableau</span>[1..NL][1..NC] <span class="k">de</span> type_élément
+<span class="c">// NL = nb lignes, NC = nb colonnes</span></pre>
+    <p>Accès : <code>nom[ligne][colonne]</code>. Ex : <code>M[10][2] ← 15</code>. On remplit/parcourt une matrice avec <strong>deux boucles Pour imbriquées</strong> (une pour les lignes, une pour les colonnes).</p>
+    <pre><span class="c">// Somme de la diagonale d'une matrice carrée NxN</span>
+S ← 0
+<span class="k">POUR</span> i <span class="k">DE</span> 1 <span class="k">A</span> N <span class="k">FAIRE</span>
+   S ← S + M[i][i]          <span class="c">// diagonale principale : ligne = colonne</span>
+<span class="k">FINPOUR</span></pre>
+  </div></div>
+
+  <div class="accordion"><div class="head"><span><span class="num">Ch.5</span>Les chaînes de caractères</span><span class="arrow">▾</span></div>
+  <div class="body">
+    <p>Une <strong>chaîne</strong> est une succession de n caractères — c'est un <strong>tableau de caractères</strong>. Taille indéfinie (max 255) ou limitée.</p>
+    <pre><span class="k">VAR</span>
+   Prénom  : Chaîne          <span class="c">// taille indéfinie</span>
+   Nom     : Chaîne[20]      <span class="c">// max 20 caractères</span>
+Nom ← "Ben Amor"
+Nom[1] <span class="c">donne 'B'</span> ; Nom[6] <span class="c">donne 'm'</span>   <span class="c">// accès au i-ème caractère (1 ≤ i ≤ long)</span></pre>
+    <h4>Opérations de manipulation</h4>
+    <table><tr><th>Fonction</th><th>Rôle</th><th>Exemple</th></tr>
+    <tr><td><code>LONG(CH)</code></td><td>longueur (nb de caractères)</td><td><code>LONG("bonjour")=7</code></td></tr>
+    <tr><td><code>CONCAT(CH1,…,CHn)</code></td><td>concatène les chaînes</td><td><code>CONCAT("Cycle"," ","Ingénieur")</code></td></tr>
+    <tr><td><code>POS(CH1,CH2)</code></td><td>position de CH2 dans CH1 (0 si absente)</td><td><code>POS("Ben Amor","Amor")=5</code></td></tr>
+    <tr><td><code>SOUS_CHAINE(CH,NBC,P)</code></td><td>sous-chaîne de longueur NBC à partir de la position P</td><td><code>SOUS_CHAINE("Bonjour",4,4)="jour"</code></td></tr>
+    <tr><td><code>MAJ(CH)</code></td><td>convertit en majuscules</td><td><code>MAJ("etudiant")="ETUDIANT"</code></td></tr>
+    <tr><td><code>MIN(CH)</code></td><td>convertit en minuscules</td><td><code>MIN("TUNIS")="tunis"</code></td></tr>
+    </table>
+    <div class="note">À retenir : <code>POS</code> renvoie <strong>0</strong> si la sous-chaîne n'existe pas ; <code>SOUS_CHAINE</code> prend l'ordre (chaîne, <strong>longueur</strong>, <strong>position</strong>).</div>
+  </div></div>
+
+  <div class="accordion"><div class="head"><span><span class="num">Ch.6</span>Fonctions et procédures (décomposition modulaire)</span><span class="arrow">▾</span></div>
+  <div class="body">
+    <p>La <strong>décomposition modulaire</strong> consiste à découper un problème complexe en sous-problèmes simples, chacun résolu par un <strong>sous-programme</strong>. Intérêts : répartir les difficultés, faciliter la résolution, éviter les duplications, raisonner par étapes.</p>
+    <p>Un <strong>sous-programme</strong> est une portion d'algorithme écrite à part, nommée, appelée par son nom. Il peut avoir ses propres <strong>variables locales</strong>. C'est soit une <strong>fonction</strong>, soit une <strong>procédure</strong>.</p>
+    <h4>Les paramètres</h4>
+    <ul>
+      <li><strong>Paramètres formels (fictifs)</strong> : définis dans l'en-tête de la déclaration, avec leur mode de passage.</li>
+      <li><strong>Paramètres effectifs (réels)</strong> : fournis au moment de l'appel ; ils se substituent aux formels (correspondance en <strong>nombre, type et ordre</strong>).</li>
+    </ul>
+    <h4>Les 3 modes de transmission</h4>
+    <table><tr><th>Mode</th><th>Clause</th><th>Comportement</th></tr>
+    <tr><td>Donnée</td><td><code>DON</code></td><td>Entrée seule : la valeur n'est pas modifiée après exécution</td></tr>
+    <tr><td>Résultat</td><td><code>RES</code></td><td>Sortie seule : retourne un résultat du sous-programme</td></tr>
+    <tr><td>Donnée/Résultat</td><td><code>DONRES</code></td><td>Entrée + sortie : donnée modifiée et renvoyée</td></tr>
+    </table>
+    <h4>Fonction</h4>
+    <p>Retourne <strong>un seul résultat typé</strong>. La liste de paramètres ne contient pas le résultat.</p>
+    <pre><span class="k">FONCTION</span> nom_fct(liste paramètres formels) : type_résultat
+   ...
+   nom_fct ← résultat
+<span class="k">FIN</span>
+<span class="c">// Appels possibles :</span>
+Var ← nom_fct(params)
+écrire("Résultat = ", nom_fct(params))
+x ← 2 * nom_fct(params)</pre>
+    <h4>Procédure</h4>
+    <p>Sous-programme qui produit des résultats via ses <strong>paramètres de sortie</strong> (passage par valeur ET par variable). Pas de valeur de retour unique. Appel = identificateur + liste de paramètres effectifs.</p>
+    <pre><span class="k">PROCEDURE</span> Echange(<span class="k">DONRES</span> x, y : caractère)
+<span class="k">VAR</span> temp : caractère
+<span class="k">DEBUT</span>
+   temp ← x ; x ← y ; y ← temp
+<span class="k">FIN</span></pre>
+    <h4>Portée &amp; visibilité (partage d'informations)</h4>
+    <ul>
+      <li><strong>Variable globale</strong> : connue par tous les modules du programme.</li>
+      <li><strong>Variable locale</strong> : connue uniquement dans le sous-programme où elle est déclarée.</li>
+      <li><strong>Portée</strong> : zone du texte où l'objet est connu. <strong>Visibilité</strong> : portée diminuée des zones où la variable est masquée par un homonyme.</li>
+    </ul>
+  </div></div>
+
+  <div class="accordion"><div class="head"><span><span class="num">Ch.7</span>Les enregistrements (structures)</span><span class="arrow">▾</span></div>
+  <div class="body">
+    <p>Un <strong>enregistrement</strong> est une structure composée d'un nombre fixe de <strong>champs</strong>. Contrairement au tableau, les champs peuvent être de <strong>types différents</strong> ; chaque champ a un nom servant à le sélectionner.</p>
+    <h4>Déclaration</h4>
+    <pre><span class="k">TYPE</span> Etudiant = <span class="k">ENREGISTREMENT</span>
+   NCE    : Entier
+   Nom    : Chaîne
+   Prénom : Chaîne
+   Note   : Réel
+   Age    : Entier
+<span class="k">FIN ENREGISTREMENT</span>
+<span class="k">VAR</span> Etud : Etudiant</pre>
+    <h4>Accès aux champs (point)</h4>
+    <p>On accède à un champ avec <code>variable.champ</code> :</p>
+    <pre>Etud.Nom    <span class="c">// nom de l'étudiant</span>
+Etud.Note   <span class="c">// sa note</span></pre>
+    <h4>Enregistrements imbriqués</h4>
+    <pre><span class="k">TYPE</span> Date = <span class="k">ENREGISTREMENT</span> JJ:Jour ; MM:Mois ; AA:entier <span class="k">FIN ENREGISTREMENT</span>
+Etudiant = <span class="k">ENREGISTREMENT</span> ... DateDeNaissance : Date <span class="k">FIN ENREGISTREMENT</span>
+<span class="c">// accès au mois de naissance :</span>
+Etud.DateDeNaissance.MM</pre>
+    <h4>Champ tableau &amp; tableau d'enregistrements</h4>
+    <pre>Note : tableau[1..6] <span class="k">de</span> réel    <span class="c">// champ qui est un tableau → Etud.Note[4]</span>
+
+<span class="k">VAR</span> Tab_Etud : tableau[1..N] <span class="k">d'</span>étudiant   <span class="c">// tableau d'enregistrements</span>
+Tab_Etud[5].Prénom                <span class="c">// prénom de l'étudiant n°5</span>
+Tab_Etud[5].DateDeNaissance.JJ    <span class="c">// jour de naissance</span>
+Tab_Etud[5].Note[3]               <span class="c">// 3e note</span></pre>
+    <div class="note">Combinaison clé de l'examen : un <strong>tableau d'enregistrements</strong> permet de gérer N entités (ex : N étudiants, N produits). On le parcourt avec une boucle et on accède aux champs avec le point.</div>
+  </div></div>
+</section>
+
+<section class="page" id="fiches">
+  <h2 class="title">Fiches de révision</h2>
+  <p style="color:var(--muted)">Lis la question, réponds dans ta tête, puis <strong>clique</strong> sur la carte pour vérifier.</p>
+  <div class="qcm-controls">
+    <label>Filtrer : <select id="cardFilter"></select></label>
+  </div>
+  <div class="cards-grid" id="cardsGrid"></div>
+</section>
+
+<section class="page" id="qcm">
+  <h2 class="title">QCM — 60 questions corrigées</h2>
+  <div class="qcm-controls">
+    <label>Chapitre : <select id="qcmFilter"></select></label>
+    <button class="primary" id="qcmCheckAll">✅ Tout corriger</button>
+    <button id="qcmReset">↻ Réinitialiser</button>
+    <span style="color:var(--muted);font-size:.82rem">20 questions ont une <span class="detailed-badge">explication détaillée</span></span>
+  </div>
+  <div class="scorebar"><span>Score</span><span><span class="pct" id="qcmScore">0 / 0</span> · répondu : <span id="qcmAnswered">0</span>/60</span></div>
+  <div id="qcmList"></div>
+</section>
+
+<section class="page" id="exos">
+  <h2 class="title">Exercices (inspirés des TD)</h2>
+  <p style="color:var(--muted)">Essaie de résoudre avant d'ouvrir la solution. Clique sur « Voir la solution ».</p>
+  <div id="exoList"></div>
+</section>
+
+<section class="page" id="examen">
+  <h2 class="title">Examen corrigé — Session principale 2025-2026</h2>
+  <p style="color:var(--muted)">ASD · ING-TC1 (Groupes 6 &amp; 7) · Mme Ben Salem Asma · 08/11/2025 · Durée 2h · Barème 4 + 16</p>
+  <div class="note">
+    <strong>Énoncé du problème.</strong> Le club universitaire sportif de iTeam gère les performances de ses athlètes lors de plusieurs compétitions. Une <strong>compétition</strong> a un code unique, un nom, un lieu, une date et un nombre de participants. Un <strong>athlète</strong> a un identifiant, nom, prénom, le nombre de compétitions <code>nbComp</code>, un tableau <code>TCmp</code> des codes des compétitions, un tableau <code>TS</code> des scores, et une moyenne.
+    <p style="margin:8px 0 0"><em>Consigne :</em> les modes de passage ne sont pas donnés ; on choisit les modes appropriés (<code>DON</code> = entrée, <code>RES</code> = sortie, <code>DONRES</code> = entrée/sortie).</p>
+  </div>
+  <h4>Types proposés (rappel)</h4>
+  <pre><span class="k">Const</span> MaxC = 30
+<span class="k">Type</span>
+Date = <span class="k">enregistrement</span>  j, m, a : entier  <span class="k">finEnreg</span>
+Competition = <span class="k">enregistrement</span>
+   code : chaîne ; nom : chaîne ; lieu : chaîne
+   dateComp : Date ; nbPart : entier
+<span class="k">finEnreg</span>
+TabComp  = tableau[1..MaxC] de Competition
+TabScore = tableau[1..MaxC] de réels
+Athlete = <span class="k">Enregistrement</span>
+   idAth : entier ; nom : chaîne ; prenom : chaîne
+   nbComp : entier ; TCmp : TabComp ; TS : TabScore ; Moyenne : réel
+<span class="k">finEnreg</span>
+TabAth = tableau[1..50] d'Athlete</pre>
+  <p style="color:var(--muted)">Chaque question ci-dessous : clique pour dérouler, puis « Voir la solution ».</p>
+  <div id="examList"></div>
+</section>
+</main>
+
+<div class="footer">Pack de révision ASD · iTeam University · Généré à partir de tes cours et TD · Bonne chance pour l'examen 🍀</div>
+
+<script>
+/* THEME TOGGLE */
+const themeBtn=document.getElementById('themeToggle');
+function syncThemeIcon(){themeBtn.textContent=document.documentElement.getAttribute('data-theme')==='dark'?'☀️':'🌙';}
+syncThemeIcon();
+themeBtn.onclick=()=>{
+  const cur=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',cur);
+  try{localStorage.setItem('asd-theme',cur);}catch(e){}
+  syncThemeIcon();
+};
+
+document.querySelectorAll('#tabs button').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('#tabs button').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    document.getElementById(b.dataset.tab).classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+  };
+});
+document.querySelectorAll('.accordion .head').forEach(h=>{
+  h.onclick=()=>h.parentElement.classList.toggle('open');
+});
+
+const cards=[
+ {cat:"Ch.1 Bases",q:"Quelles sont les 4 caractéristiques d'un algorithme ?",a:"Clarté (pas d'ambiguïté), Déterminisme (même résultat partout), Fini (il se termine), Efficacité (minimum de ressources)."},
+ {cat:"Ch.1 Bases",q:"Différence entre variable et constante ?",a:"Une variable peut changer de valeur (déclarée dans VAR). Une constante garde la même valeur tout le long (déclarée dans CONST)."},
+ {cat:"Ch.1 Bases",q:"Que font DIV et MOD ?",a:"DIV = quotient de la division entière ; MOD = reste de la division entière. Ex : 17 DIV 5 = 3, 17 MOD 5 = 2."},
+ {cat:"Ch.1 Bases",q:"ORD('A') et CHR(97) valent quoi ?",a:"ORD('A') = 65 (code ASCII). CHR(97) = 'a' (caractère du code ASCII 97)."},
+ {cat:"Ch.1 Bases",q:"Le symbole d'affectation en algorithmique et en C ?",a:"En algorithmique : flèche ←  (var ← expression). En C : le signe = (var = expression;)."},
+ {cat:"Ch.1 Bases",q:"Comment lit-on et affiche-t-on en C ?",a:"Lecture : scanf(\"%d\", &a); — Affichage : printf(\"x = %d\", x);"},
+ {cat:"Ch.2 Conditions",q:"Quand utiliser SELON plutôt que plusieurs SI ?",a:"Quand on teste UNE même variable contre plusieurs valeurs. SELON exécute le bon cas et ignore les autres (plus efficace que des SI indépendants tous testés)."},
+ {cat:"Ch.2 Conditions",q:"Quels types sont autorisés dans un SELON ?",a:"Uniquement entier et caractère. La variable et les valeurs doivent être de même type."},
+ {cat:"Ch.2 Conditions",q:"À quoi sert break dans un switch en C ?",a:"À sortir du switch pour ne pas exécuter les case suivants (sinon il y a « chute » dans les cas d'après)."},
+ {cat:"Ch.3 Boucles",q:"Différence entre TANT QUE et RÉPÉTER ?",a:"TANT QUE teste la condition AVANT (0 ou + passages, continue tant que VRAI). RÉPÉTER teste APRÈS (au moins 1 passage, s'arrête quand VRAI)."},
+ {cat:"Ch.3 Boucles",q:"Quand choisir la boucle POUR ?",a:"Quand le nombre d'itérations est connu d'avance. Le compteur est incrémenté automatiquement."},
+ {cat:"Ch.3 Boucles",q:"Qu'est-ce qu'une boucle infinie ?",a:"Une boucle dont la condition n'est jamais modifiée dans le corps, donc qui ne se termine jamais."},
+ {cat:"Ch.3 Boucles",q:"Si début = fin dans POUR, combien de passages ?",a:"Exactement 1 passage."},
+ {cat:"Ch.4 Tableaux",q:"Qu'est-ce qu'un tableau ?",a:"Un ensemble d'éléments de MÊME type, sous un identificateur unique, repérés par un indice entier."},
+ {cat:"Ch.4 Tableaux",q:"Les 4 caractéristiques d'un tableau ?",a:"Nom, taille, dimension, type des éléments."},
+ {cat:"Ch.4 Tableaux",q:"Comment parcourir une matrice NxN ?",a:"Avec deux boucles POUR imbriquées : une pour les lignes (i), une pour les colonnes (j). Accès : M[i][j]."},
+ {cat:"Ch.4 Tableaux",q:"Comment accéder à la diagonale principale ?",a:"Les éléments où ligne = colonne : M[i][i]."},
+ {cat:"Ch.5 Chaînes",q:"Une chaîne, c'est quoi au fond ?",a:"Un tableau de caractères : une succession de n caractères (max 255)."},
+ {cat:"Ch.5 Chaînes",q:"Que renvoie POS(CH1,CH2) si CH2 est absente ?",a:"La valeur 0."},
+ {cat:"Ch.5 Chaînes",q:"SOUS_CHAINE(\"Bonjour\",4,4) = ?",a:"\"jour\" : 4 caractères à partir de la position 4. (Ordre : chaîne, longueur, position.)"},
+ {cat:"Ch.5 Chaînes",q:"LONG(\"ITEAM UNIVERSITY\") = ?",a:"16 (l'espace compte comme un caractère)."},
+ {cat:"Ch.6 Modules",q:"Différence fonction / procédure ?",a:"Une fonction retourne UN seul résultat typé (utilisable dans une expression). Une procédure produit ses résultats via ses paramètres de sortie, sans valeur de retour unique."},
+ {cat:"Ch.6 Modules",q:"Les 3 modes de transmission de paramètres ?",a:"DON (donnée, entrée seule), RES (résultat, sortie seule), DONRES (donnée/résultat, entrée + sortie)."},
+ {cat:"Ch.6 Modules",q:"Paramètres formels vs effectifs ?",a:"Formels = dans l'en-tête de la déclaration. Effectifs = fournis lors de l'appel ; ils se substituent aux formels (même nombre, type, ordre)."},
+ {cat:"Ch.6 Modules",q:"Variable locale vs globale ?",a:"Locale = connue seulement dans son sous-programme. Globale = connue par tous les modules."},
+ {cat:"Ch.7 Enreg.",q:"Différence tableau / enregistrement ?",a:"Tableau : éléments de même type, indice numérique. Enregistrement : champs de types différents, accès par nom de champ."},
+ {cat:"Ch.7 Enreg.",q:"Comment accéder à un champ ?",a:"Avec le point : variable.champ. Ex : Etud.Nom."},
+ {cat:"Ch.7 Enreg.",q:"Accès à Note[3] de l'étudiant n°5 dans un tableau ?",a:"Tab_Etud[5].Note[3]."}
+];
+const cardsGrid=document.getElementById('cardsGrid');
+const cardFilter=document.getElementById('cardFilter');
+const cardCats=['Toutes',...new Set(cards.map(c=>c.cat))];
+cardFilter.innerHTML=cardCats.map(c=>'<option>'+c+'</option>').join('');
+function renderCards(){
+  const f=cardFilter.value;
+  cardsGrid.innerHTML='';
+  cards.filter(c=>f==='Toutes'||c.cat===f).forEach(c=>{
+    const d=document.createElement('div');d.className='flip';
+    d.innerHTML='<div class="flip-inner"><div class="flip-face flip-front"><div class="cat">'+c.cat+'</div><div class="q">'+c.q+'</div><div class="hint">clique pour la réponse ↻</div></div><div class="flip-face flip-back">'+c.a+'</div></div>';
+    d.onclick=()=>d.classList.toggle('flipped');
+    cardsGrid.appendChild(d);
+  });
+}
+cardFilter.onchange=renderCards; renderCards();
+
+const qcm=[
+ {ch:"Ch.1",t:"Un algorithme doit fournir le même résultat quelle que soit la machine. Quelle caractéristique ?",o:["Clarté","Déterminisme","Efficacité","Finitude"],ans:1,exp:"Le déterminisme garantit le même résultat pour un même jeu de données, sur n'importe quelle machine."},
+ {ch:"Ch.1",t:"Dans quelle partie déclare-t-on une valeur qui ne change jamais ?",o:["VAR","CONST","TYPE","DEBUT"],ans:1,exp:"Les valeurs constantes (ex : pi = 3.14) sont déclarées dans la partie CONST."},
+ {ch:"Ch.1",t:"Quel est le résultat de 17 MOD 5 ?",o:["3","2","12","5"],ans:1,det:true,exp:"MOD donne le RESTE de la division entière. 17 = 5×3 + 2 → le quotient (DIV) est 3 et le reste (MOD) est 2. La réponse est 2. (Attention : 17 DIV 5 = 3.)"},
+ {ch:"Ch.1",t:"ORD('A') vaut :",o:["1","65","97","'A'"],ans:1,exp:"ORD renvoie le code ASCII : 'A' = 65 (et 'a' = 97)."},
+ {ch:"Ch.1",t:"Quel symbole représente l'affectation en algorithmique ?",o:["=","==","←","→"],ans:2,exp:"L'affectation s'écrit avec une flèche vers la gauche ← . Le = est utilisé en langage C."},
+ {ch:"Ch.1",t:"En langage C, quelle instruction lit un entier au clavier ?",o:["printf(\"%d\",a);","scanf(\"%d\",&a);","read(a);","lire(a);"],ans:1,det:true,exp:"En C, la lecture se fait avec scanf. Il faut le format \"%d\" pour un entier ET l'adresse de la variable avec & : scanf(\"%d\", &a);. printf sert à AFFICHER, pas à lire."},
+ {ch:"Ch.1",t:"Combien d'octets occupe un type int (selon le cours) ?",o:["1","2","4","8"],ans:2,exp:"int = 4 octets (short = 2, char = 1, double = 8)."},
+ {ch:"Ch.1",t:"Quelles sont les 3 actions simples ?",o:["Si, Pour, Tant que","Lecture, Affectation, Écriture","Const, Var, Type","Fonction, Procédure, Appel"],ans:1,exp:"Les actions élémentaires simples : entrée/lecture, affectation, sortie/écriture."},
+ {ch:"Ch.1",t:"ARRONDI(5,8) donne :",o:["5","6","5,8","8"],ans:1,exp:"ARRONDI renvoie l'entier le plus proche : 5,8 → 6. (TRONC(5,8) donnerait 5.)"},
+ {ch:"Ch.1",t:"Un caractère se note entre :",o:["guillemets \" \"","apostrophes ' '","parenthèses ( )","crochets [ ]"],ans:1,exp:"Un caractère unique se note entre apostrophes : 'a'. Les guillemets servent aux chaînes."},
+ {ch:"Ch.1",t:"Quelle affirmation est correcte pour le OU exclusif (OUEX) ?",o:["V OUEX V = V","V OUEX F = V","F OUEX F = V","V OUEX F = F"],ans:1,det:true,exp:"Le OU exclusif est VRAI seulement quand les deux opérandes sont DIFFÉRENTS. Donc V OUEX F = V (différents) ; V OUEX V = F et F OUEX F = F (identiques). Seule l'option « V OUEX F = V » est juste."},
+ {ch:"Ch.2",t:"Dans une structure à choix simple (Si … Alors … Finsi), que se passe-t-il si la condition est fausse ?",o:["Le traitement s'exécute","Aucun traitement n'est exécuté","Une erreur est levée","Le programme s'arrête"],ans:1,exp:"En choix simple, si la condition est fausse, aucun traitement n'est exécuté."},
+ {ch:"Ch.2",t:"Quels types sont autorisés dans un SELON ?",o:["réel et booléen","entier et caractère","chaîne et réel","tous les types"],ans:1,exp:"Seuls les types entier et caractère sont autorisés dans un SELON / switch."},
+ {ch:"Ch.2",t:"En C, qu'arrive-t-il si on oublie break dans un case ?",o:["Erreur de compilation","Le switch s'arrête","On exécute aussi les case suivants","Rien"],ans:2,det:true,exp:"Sans break, l'exécution « tombe » (fall-through) dans les case suivants jusqu'au prochain break ou la fin du switch. C'est pourquoi break est obligatoire après chaque cas indépendant."},
+ {ch:"Ch.2",t:"Pour résoudre ax²+bx+c=0, le discriminant est :",o:["b² + 4ac","b² − 4ac","2a − b","b² − 4a/c"],ans:1,det:true,exp:"delta = b² − 4ac. Trois cas (choix imbriqués) : si delta<0 → pas de solution réelle ; si delta=0 → solution double x = −b/(2a) ; si delta>0 → deux solutions x1=(−b−√delta)/(2a) et x2=(−b+√delta)/(2a). C'est l'exemple type des structures conditionnelles imbriquées."},
+ {ch:"Ch.2",t:"Une année est bissextile lorsqu'elle est :",o:["divisible par 4 toujours","divisible par 4 sauf si divisible par 100 et non par 400","divisible par 100","divisible par 400 seulement"],ans:1,det:true,exp:"Règle : divisible par 4, SAUF si divisible par 100 et non par 400. Donc 2000 (÷400) est bissextile, 1900 (÷100 mais pas ÷400) ne l'est pas, 2024 (÷4) l'est. Condition : (A mod 4 = 0 ET A mod 100 ≠ 0) OU (A mod 400 = 0)."},
+ {ch:"Ch.2",t:"Pourquoi enchaîner plusieurs SI indépendants est-il « lourd » ?",o:["Ça ne compile pas","Toutes les conditions sont testées même après avoir trouvé la bonne","On ne peut pas mettre de Sinon","Les SI sont interdits"],ans:1,exp:"Avec des SI séparés, le programme teste inutilement toutes les conditions ; le SELON exécute le bon cas et ignore les autres."},
+ {ch:"Ch.2",t:"La structure « choix imbriqués » impose qu'au moins un traitement soit :",o:["une boucle","une lecture","une autre structure conditionnelle","une affectation"],ans:2,exp:"Dans les choix imbriqués, au moins un des traitements contient lui-même une structure conditionnelle."},
+ {ch:"Ch.2",t:"En C, la structure complète Si…Sinon utilise :",o:["if … elif","if … else","switch … case","if … finsi"],ans:1,exp:"En C : if(cond){ ... } else { ... }."},
+ {ch:"Ch.2",t:"Dans un SELON, l'étiquette « Sinon » correspond en C à :",o:["break","case","default","else"],ans:2,exp:"Le « Sinon » du SELON correspond à default dans un switch : exécuté quand aucun case ne convient."},
+ {ch:"Ch.3",t:"Quelle boucle s'exécute au moins une fois ?",o:["Pour","Tant que","Répéter … Jusqu'à","Aucune"],ans:2,det:true,exp:"Répéter…Jusqu'à teste la condition APRÈS le traitement, donc le corps est exécuté au moins une fois. Tant que teste avant (0 fois possible)."},
+ {ch:"Ch.3",t:"La boucle TANT QUE teste la condition :",o:["après le traitement","avant le traitement","au milieu","jamais"],ans:1,exp:"Tant que teste la condition avant chaque passage : elle peut donc s'exécuter zéro fois."},
+ {ch:"Ch.3",t:"On connaît à l'avance le nombre d'itérations. Quelle boucle ?",o:["Pour","Tant que","Répéter","Selon"],ans:0,exp:"La boucle Pour est adaptée quand le nombre de répétitions est connu d'avance."},
+ {ch:"Ch.3",t:"Répéter…Jusqu'à s'arrête quand la condition d'arrêt est :",o:["fausse","vraie","modifiée","nulle"],ans:1,exp:"On répète jusqu'à ce que la condition devienne VRAIE ; là on sort."},
+ {ch:"Ch.3",t:"Dans POUR i DE 1 A 10, combien d'itérations ?",o:["9","10","11","1"],ans:1,exp:"De 1 à 10 inclus avec pas 1 → 10 itérations."},
+ {ch:"Ch.3",t:"Qu'est-ce qui provoque une boucle infinie ?",o:["Un pas trop grand","La condition jamais modifiée dans le corps","Trop de variables","Un Finpour manquant"],ans:1,exp:"Si la condition n'évolue jamais (rien ne la rend fausse / vraie selon le cas), la boucle ne s'arrête jamais."},
+ {ch:"Ch.3",t:"Dans POUR avec un pas négatif, il faut que :",o:["début < fin","début = fin","début > fin","le pas soit 1"],ans:2,det:true,exp:"Avec un pas négatif, le compteur DESCEND : il faut donc que la valeur initiale (début) soit SUPÉRIEURE à la valeur finale, sinon la boucle ne démarre jamais."},
+ {ch:"Ch.3",t:"Si début = fin dans une boucle Pour, le corps s'exécute :",o:["0 fois","1 fois","2 fois","à l'infini"],ans:1,exp:"Quand la valeur initiale égale la valeur finale, la boucle tourne exactement une fois."},
+ {ch:"Ch.3",t:"La factorielle n! se calcule typiquement avec :",o:["une condition simple","une boucle (Pour ou Tant que) en multipliant","un SELON","une seule affectation"],ans:1,det:true,exp:"n! = n×(n-1)×…×1. On initialise f←1 puis POUR i DE 2 A n FAIRE f←f*i. Cas particulier : 0! = 1, géré par l'initialisation à 1."},
+ {ch:"Ch.3",t:"Une boucle dans une autre boucle est dite :",o:["successive","imbriquée","conditionnelle","récursive"],ans:1,exp:"Une boucle à l'intérieur d'une autre est imbriquée. Deux boucles l'une après l'autre sont successives."},
+ {ch:"Ch.4",t:"Les éléments d'un tableau sont :",o:["de types différents","tous du même type","forcément entiers","sans indice"],ans:1,exp:"Un tableau regroupe des éléments tous de même type, repérés par un indice."},
+ {ch:"Ch.4",t:"Comment accède-t-on au 3ᵉ élément du tableau T ?",o:["T(3)","T.3","T[3]","T{3}"],ans:2,exp:"L'accès se fait avec l'indice entre crochets : T[3]."},
+ {ch:"Ch.4",t:"Un tableau N'EST PAS caractérisé par :",o:["son nom","sa taille","sa couleur","le type de ses éléments"],ans:2,exp:"Caractéristiques : nom, taille, dimension, type des éléments. La couleur n'a aucun sens ici."},
+ {ch:"Ch.4",t:"Pour une matrice, M[i][j] désigne :",o:["la ligne i, colonne j","la colonne i, ligne j","l'élément i+j","la diagonale"],ans:0,exp:"Convention : premier indice = ligne, second = colonne."},
+ {ch:"Ch.4",t:"Pour parcourir entièrement une matrice, il faut :",o:["une boucle","deux boucles imbriquées","un SELON","aucune boucle"],ans:1,exp:"Deux boucles imbriquées : une pour les lignes, une pour les colonnes."},
+ {ch:"Ch.4",t:"Les éléments de la diagonale principale d'une matrice carrée vérifient :",o:["i = j","i + j = n","i > j","i < j"],ans:0,det:true,exp:"Sur la diagonale principale, l'indice de ligne égale l'indice de colonne : M[i][i]. (La diagonale secondaire vérifierait i + j = n+1.)"},
+ {ch:"Ch.4",t:"Déclaration correcte d'un vecteur de 30 réels ?",o:["NOTES : Réel[30]","NOTES : Tableau[1..30] de Réel","NOTES : Tableau de Réel","Tableau NOTES(30)"],ans:1,exp:"Syntaxe : nom : Tableau[borne_inf..borne_sup] de type."},
+ {ch:"Ch.4",t:"Une matrice carrée est symétrique si :",o:["M[i][j] = M[i][j]","M[i][j] = M[j][i] pour tout i,j","tous les éléments sont égaux","la diagonale est nulle"],ans:1,det:true,exp:"Symétrique signifie M[i][j] = M[j][i] : la matrice est égale à sa transposée. On le vérifie en comparant chaque couple (i,j) avec (j,i)."},
+ {ch:"Ch.4",t:"La recherche dichotomique exige que le tableau soit :",o:["non trié","trié","carré","de caractères"],ans:1,det:true,exp:"La recherche dichotomique compare la valeur au milieu et élimine une moitié à chaque étape — cela n'a de sens que si le tableau est TRIÉ. Sur un tableau non trié, on utilise la recherche séquentielle."},
+ {ch:"Ch.5",t:"Une chaîne de caractères est fondamentalement :",o:["un entier","un tableau de caractères","un booléen","un enregistrement"],ans:1,exp:"Une chaîne est une succession de caractères → un tableau de caractères."},
+ {ch:"Ch.5",t:"LONG(\"bonjour\") vaut :",o:["6","7","8","bonjour"],ans:1,exp:"\"bonjour\" contient 7 caractères."},
+ {ch:"Ch.5",t:"POS(\"Ben Amor\",\"Amor\") renvoie :",o:["0","1","4","5"],ans:3,det:true,exp:"POS donne la position de départ de la sous-chaîne. \"Amor\" commence au 5ᵉ caractère de \"Ben Amor\" (B=1,e=2,n=3,espace=4,A=5). Réponse : 5."},
+ {ch:"Ch.5",t:"Que renvoie POS si la sous-chaîne est absente ?",o:["-1","0","la longueur","une erreur"],ans:1,exp:"POS renvoie 0 quand la sous-chaîne n'est pas trouvée."},
+ {ch:"Ch.5",t:"SOUS_CHAINE(\"Bonjour\",4,4) =",o:["\"Bonj\"","\"jour\"","\"njou\"","\"our\""],ans:1,det:true,exp:"Syntaxe SOUS_CHAINE(CH, NBC, P) : NBC=4 caractères à partir de la position P=4. Position 4 = 'j', puis o,u,r → \"jour\"."},
+ {ch:"Ch.5",t:"MAJ(\"etudiant\") donne :",o:["\"Etudiant\"","\"ETUDIANT\"","\"etudiant\"","erreur"],ans:1,exp:"MAJ convertit toute la chaîne en majuscules."},
+ {ch:"Ch.5",t:"Pour la chaîne Nom←\"Ben Amor\", Nom[6] donne :",o:["'A'","'m'","'o'","'r'"],ans:1,det:true,exp:"On indexe à partir de 1 : B(1) e(2) n(3) espace(4) A(5) m(6) o(7) r(8). Le 6ᵉ caractère est 'm'."},
+ {ch:"Ch.6",t:"Quelle est la différence essentielle fonction / procédure ?",o:["La fonction est plus rapide","La fonction retourne un seul résultat typé, la procédure non","La procédure ne peut pas avoir de paramètres","Aucune différence"],ans:1,exp:"Une fonction retourne une seule valeur typée ; une procédure passe ses résultats par ses paramètres de sortie."},
+ {ch:"Ch.6",t:"Le mode de passage où le paramètre est entrée ET sortie est :",o:["DON","RES","DONRES","CONST"],ans:2,det:true,exp:"Trois modes : DON = entrée seule (valeur non modifiée à la sortie) ; RES = sortie seule (renvoie un résultat) ; DONRES = entrée + sortie, le paramètre est une donnée du sous-programme appelé ET un résultat renvoyé à l'appelant. La bonne réponse est DONRES."},
+ {ch:"Ch.6",t:"Les paramètres définis dans l'en-tête de la déclaration sont :",o:["effectifs","formels","globaux","réels"],ans:1,exp:"Les paramètres formels (fictifs) sont déclarés dans l'en-tête ; les effectifs sont fournis à l'appel."},
+ {ch:"Ch.6",t:"Une variable connue seulement dans son sous-programme est :",o:["globale","locale","constante","formelle"],ans:1,exp:"Une variable locale n'est visible que dans le sous-programme où elle est déclarée."},
+ {ch:"Ch.6",t:"Pour une procédure Echange qui permute deux valeurs, le mode adapté est :",o:["DON","RES","DONRES (par variable)","aucun"],ans:2,det:true,exp:"Pour échanger, les paramètres doivent ENTRER avec leurs valeurs et RESSORTIR modifiés → mode DONRES (passage par variable). Avec DON seul, les modifications seraient perdues à la sortie."},
+ {ch:"Ch.6",t:"Quel est l'intérêt principal de la décomposition modulaire ?",o:["Rendre le code plus long","Répartir les difficultés et éviter les duplications","Empêcher les erreurs","Supprimer les variables"],ans:1,exp:"Elle répartit les difficultés, facilite la résolution et évite de réécrire le même code."},
+ {ch:"Ch.6",t:"Quel appel de fonction est INCORRECT ?",o:["x ← maFonction(a,b)","écrire(maFonction(a))","y ← 2 * maFonction(a)","maFonction(a) ← x"],ans:3,det:true,exp:"Une fonction RETOURNE une valeur : on ne peut pas lui affecter quelque chose. « maFonction(a) ← x » est absurde. Les trois autres usages (affectation, dans un écrire, dans une expression) sont valides."},
+ {ch:"Ch.6",t:"Les paramètres effectifs et formels doivent correspondre en :",o:["nom uniquement","nombre, type et ordre","valeur uniquement","couleur"],ans:1,exp:"Correspondance obligatoire en nombre, type et position (ordre)."},
+ {ch:"Ch.7",t:"Un enregistrement permet de regrouper des champs :",o:["tous du même type","de types différents","sans nom","numériques uniquement"],ans:1,exp:"Contrairement au tableau, les champs d'un enregistrement peuvent être de types différents."},
+ {ch:"Ch.7",t:"On accède à un champ d'un enregistrement avec :",o:["des crochets [ ]","un point .","une flèche ←","deux-points :"],ans:1,exp:"L'accès se fait avec le point : variable.champ (ex : Etud.Nom)."},
+ {ch:"Ch.7",t:"Etud.DateDeNaissance.MM accède à :",o:["le nom","le numéro du mois de naissance","l'année","la note"],ans:1,det:true,exp:"DateDeNaissance est un enregistrement imbriqué (champ d'un autre enregistrement). On enchaîne les points : Etud → DateDeNaissance → MM (le mois). C'est un accès à un champ d'enregistrement imbriqué."},
+ {ch:"Ch.7",t:"Pour gérer N étudiants, on utilise :",o:["N variables séparées","un tableau d'enregistrements","une seule chaîne","un booléen"],ans:1,exp:"Un tableau d'enregistrements (Tableau[1..N] d'étudiant) stocke N entités, chaque case un étudiant complet."},
+ {ch:"Ch.7",t:"Tab_Etud[5].Note[3] désigne :",o:["la 5ᵉ note de l'étudiant 3","la 3ᵉ note de l'étudiant n°5","l'étudiant 5 et 3","une erreur"],ans:1,det:true,exp:"On lit de gauche à droite : Tab_Etud[5] = l'étudiant n°5 ; .Note = son champ tableau de notes ; [3] = la 3ᵉ note. C'est la combinaison tableau d'enregistrements + champ tableau."},
+ {ch:"Ch.7",t:"Un enregistrement contient un nombre de champs :",o:["variable","fixe","illimité","toujours égal à 1"],ans:1,exp:"Par définition, un enregistrement a un nombre FIXE de composantes (champs)."}
+];
+
+const qcmList=document.getElementById('qcmList');
+const qcmFilter=document.getElementById('qcmFilter');
+const qcmChs=['Tous',...[...new Set(qcm.map(q=>q.ch))]];
+qcmFilter.innerHTML=qcmChs.map(c=>'<option>'+c+'</option>').join('');
+const state={};
+const letters=['A','B','C','D'];
+function renderQcm(){
+  const f=qcmFilter.value;
+  qcmList.innerHTML='';
+  qcm.forEach((q,i)=>{
+    if(f!=='Tous'&&q.ch!==f)return;
+    const div=document.createElement('div');div.className='q';div.id='q'+i;
+    div.innerHTML='<div class="qtop"><span class="qn">Q'+(i+1)+'.</span><span>'+q.t+(q.det?'<span class="detailed-badge">détaillée</span>':'')+'</span><span class="qtag">'+q.ch+'</span></div>'+
+    '<div class="opts">'+q.o.map((op,j)=>'<label class="opt" data-i="'+i+'" data-j="'+j+'"><span class="letter">'+letters[j]+'</span>'+op+'</label>').join('')+'</div>'+
+    '<div class="explain '+(q.det?'detailed':'')+'" id="exp'+i+'"><span class="lbl">'+(q.det?'Explication détaillée — ':'Correction — ')+'</span>Bonne réponse : <strong>'+letters[q.ans]+'</strong>. '+q.exp+'</div>';
+    qcmList.appendChild(div);
+  });
+  qcmList.querySelectorAll('.opt').forEach(o=>{
+    o.onclick=()=>{const i=+o.dataset.i,j=+o.dataset.j;state[i]=j;grade(i);updateScore();};
+  });
+}
+function grade(i){
+  const q=qcm[i];const opts=document.querySelectorAll('#q'+i+' .opt');
+  opts.forEach(o=>o.classList.remove('sel','correct','wrong'));
+  if(state[i]==null)return;
+  opts.forEach(o=>{
+    const j=+o.dataset.j;
+    if(j===state[i])o.classList.add('sel');
+    if(j===q.ans)o.classList.add('correct');
+    if(j===state[i]&&j!==q.ans)o.classList.add('wrong');
+  });
+  document.getElementById('exp'+i).classList.add('show');
+}
+function updateScore(){
+  let good=0,ans=0;
+  qcm.forEach((q,i)=>{if(state[i]!=null){ans++;if(state[i]===q.ans)good++;}});
+  document.getElementById('qcmScore').textContent=good+' / '+(ans||0);
+  document.getElementById('qcmAnswered').textContent=ans;
+}
+document.getElementById('qcmCheckAll').onclick=()=>{qcm.forEach((q,i)=>{if(state[i]==null)state[i]=q.ans;grade(i);});updateScore();};
+document.getElementById('qcmReset').onclick=()=>{for(const k in state)delete state[k];renderQcm();updateScore();};
+qcmFilter.onchange=()=>{renderQcm();qcm.forEach((q,i)=>{if(state[i]!=null)grade(i);});};
+renderQcm();updateScore();
+
+const exos=[
+ {td:"TD1 — Bases & expressions",t:"Évaluation d'expressions",
+  e:"Avec A=3, B=4, C=2, D=5, évaluer : (a) A*(B−C)  (b) A*B/C−D  (c) A*B/(2*C). Puis : 3 + 2*7 DIV 3 − 1.",
+  s:"(a) A*(B−C) = 3*(4−2) = 3*2 = 6\n(b) A*B/C−D = (3*4)/2 − 5 = 12/2 − 5 = 6 − 5 = 1\n(c) A*B/(2*C) = 12/(2*2) = 12/4 = 3\n\n3 + 2*7 DIV 3 − 1 : priorités (* et DIV avant + et −, de gauche à droite)\n = 3 + (14 DIV 3) − 1 = 3 + 4 − 1 = 6   (14 DIV 3 = 4, reste 2)"},
+ {td:"TD1 — Actions simples",t:"Somme, produit et moyenne",
+  e:"Écrire un algorithme qui, à partir de trois valeurs réelles, calcule et affiche leur somme, leur produit et leur moyenne.",
+  s:"Algorithme SPM\nVar a, b, c, somme, produit, moyenne : réel\nDébut\n   écrire(\"Saisir trois réels : \") ; lire(a, b, c)\n   somme   ← a + b + c\n   produit ← a * b * c\n   moyenne ← somme / 3\n   écrire(\"Somme = \", somme)\n   écrire(\"Produit = \", produit)\n   écrire(\"Moyenne = \", moyenne)\nFin"},
+ {td:"TD1 — Conversion",t:"Secondes → h, min, s",
+  e:"Écrire un algorithme qui convertit une durée T donnée en secondes en heures, minutes et secondes.",
+  s:"Algorithme Conversion\nVar T, h, m, s : entier\nDébut\n   écrire(\"Durée en secondes : \") ; lire(T)\n   h ← T DIV 3600\n   m ← (T MOD 3600) DIV 60\n   s ← T MOD 60\n   écrire(h, \"h \", m, \"min \", s, \"s\")\nFin\n\nIdée : 1h = 3600s. Le DIV donne le nombre entier d'heures ; le reste (MOD)\nest reconverti en minutes, et ainsi de suite."},
+ {td:"TD2 — Conditionnelles",t:"Année bissextile",
+  e:"Lire une année et afficher si elle est bissextile. Règle : divisible par 4, sauf si divisible par 100 et non par 400.",
+  s:"Algorithme Bissextile\nVar A : entier\nDébut\n   écrire(\"Année : \") ; lire(A)\n   Si ((A MOD 4 = 0) ET (A MOD 100 ≠ 0)) OU (A MOD 400 = 0) Alors\n      écrire(A, \" est bissextile\")\n   Sinon\n      écrire(A, \" n'est pas bissextile\")\n   Finsi\nFin\n\nVérif : 2024 → ÷4 et pas ÷100 → bissextile. 1900 → ÷100 mais pas ÷400 → non.\n2000 → ÷400 → oui."},
+ {td:"TD2 — Choix multiple",t:"Saison à partir du mois",
+  e:"Saisir un numéro de mois et afficher la saison correspondante (utiliser un SELON).",
+  s:"Algorithme Saison\nVar mois : entier\nDébut\n   écrire(\"Numéro du mois (1-12) : \") ; lire(mois)\n   SELON (mois) faire\n      12, 1, 2 : écrire(\"Hiver\")\n      3, 4, 5  : écrire(\"Printemps\")\n      6, 7, 8  : écrire(\"Été\")\n      9, 10, 11: écrire(\"Automne\")\n      Sinon : écrire(\"Mois invalide\")\n   FINSELON\nFin\n\nAstuce : on regroupe les valeurs qui donnent le même traitement (12,1,2 pour l'hiver)."},
+ {td:"TD2 — Calcul conditionnel",t:"Heures supplémentaires",
+  e:"Calculer le montant des heures supplémentaires : 39 premières sans supplément ; 40→44 majorées 50% ; 45→49 majorées 75% ; 50+ majorées 100%. Lire le nb d'heures travaillées et le prix unitaire P.",
+  s:"Algorithme HeuresSupp\nVar nbh : entier ; P, montant : réel\nDébut\n   lire(nbh, P)\n   Si (nbh ≤ 39) Alors montant ← 0\n   Sinon Si (nbh ≤ 44) Alors montant ← (nbh−39) * P * 1.5\n   Sinon Si (nbh ≤ 49) Alors\n        montant ← 5*P*1.5 + (nbh−44)*P*1.75\n   Sinon\n        montant ← 5*P*1.5 + 5*P*1.75 + (nbh−49)*P*2\n   Finsi\n   écrire(\"Montant heures sup = \", montant)\nFin\n\nLogique : chaque tranche est payée à son taux ; on cumule les tranches pleines\nprécédentes (5 h à 50%, 5 h à 75%, etc.)."},
+ {td:"TD3 — Itératives",t:"Factorielle de n",
+  e:"Lire un entier n ≥ 0 et afficher n! (avec 0! = 1).",
+  s:"Algorithme Factorielle\nVar n, i, f : entier\nDébut\n   écrire(\"n : \") ; lire(n)\n   f ← 1\n   POUR i DE 2 A n FAIRE\n      f ← f * i\n   FINPOUR\n   écrire(n, \"! = \", f)\nFin\n\nNote : si n = 0 ou 1, la boucle ne s'exécute pas et f reste 1 (0!=1!=1)."},
+ {td:"TD3 — Itératives",t:"Nombre premier",
+  e:"Déterminer si un entier n est premier (divisible uniquement par 1 et lui-même).",
+  s:"Algorithme Premier\nVar n, i, nbDiv : entier\nDébut\n   lire(n)\n   nbDiv ← 0\n   POUR i DE 1 A n FAIRE\n      Si (n MOD i = 0) Alors nbDiv ← nbDiv + 1 Finsi\n   FINPOUR\n   Si (n ≥ 2) ET (nbDiv = 2) Alors écrire(n, \" est premier\")\n   Sinon écrire(n, \" n'est pas premier\") Finsi\nFin\n\nOptimisation : tester seulement de 2 à √n et s'arrêter dès qu'un diviseur est trouvé."},
+ {td:"TD3 — Itératives",t:"Suite de Fibonacci",
+  e:"Calculer le nᵉ terme de Fibonacci : U1=1, U2=1, Un = U(n−1) + U(n−2) pour n>2.",
+  s:"Algorithme Fibonacci\nVar n, i, u, u1, u2 : entier\nDébut\n   lire(n)\n   Si (n ≤ 2) Alors u ← 1\n   Sinon\n      u1 ← 1 ; u2 ← 1        // U(n-2) et U(n-1)\n      POUR i DE 3 A n FAIRE\n         u  ← u1 + u2\n         u1 ← u2\n         u2 ← u\n      FINPOUR\n   Finsi\n   écrire(\"U\", n, \" = \", u)\nFin"},
+ {td:"TD4 — Tableaux",t:"Min, Max, Moyenne et éléments < moyenne",
+  e:"Remplir un tableau de N entiers (5≤N≤25), chercher min, max et moyenne, puis afficher les éléments inférieurs à la moyenne.",
+  s:"Algorithme Stats\nVar T : Tableau[1..25] d'entier ; N, i, min, max, somme : entier ; moy : réel\nDébut\n   Répéter lire(N) Jusqu'à (N ≥ 5) ET (N ≤ 25)\n   POUR i DE 1 A N FAIRE lire(T[i]) FINPOUR\n\n   min ← T[1] ; max ← T[1] ; somme ← 0\n   POUR i DE 1 A N FAIRE\n      Si (T[i] < min) Alors min ← T[i] Finsi\n      Si (T[i] > max) Alors max ← T[i] Finsi\n      somme ← somme + T[i]\n   FINPOUR\n   moy ← somme / N\n   écrire(\"Min=\", min, \" Max=\", max, \" Moyenne=\", moy)\n\n   écrire(\"Éléments < moyenne :\")\n   POUR i DE 1 A N FAIRE\n      Si (T[i] < moy) Alors écrire(T[i]) Finsi\n   FINPOUR\nFin"},
+ {td:"TD4 — Recherche",t:"Recherche séquentielle d'une valeur",
+  e:"Rechercher une valeur VAL dans un tableau A non trié. Afficher sa position, ou un message si absente (POS = −1 tant que non trouvée).",
+  s:"Algorithme RechercheSeq\nVar A : Tableau[1..N] d'entier ; i, VAL, POS : entier\nDébut\n   // ... remplissage du tableau ...\n   lire(VAL)\n   POS ← −1 ; i ← 1\n   Tant que (i ≤ N) ET (POS = −1) Faire\n      Si (A[i] = VAL) Alors POS ← i Finsi\n      i ← i + 1\n   FinTantQue\n   Si (POS ≠ −1) Alors écrire(\"Trouvée en position \", POS)\n   Sinon écrire(\"Valeur absente\") Finsi\nFin\n\nPour un tableau TRIÉ : recherche dichotomique (comparer au milieu, éliminer\nune moitié à chaque étape)."},
+ {td:"TD4 — Matrices",t:"Matrice symétrique ?",
+  e:"Déterminer si une matrice carrée N×N est symétrique (M[i][j] = M[j][i]).",
+  s:"Algorithme Symetrique\nVar M : Tableau[1..N][1..N] d'entier ; i, j : entier ; sym : booléen\nDébut\n   // ... remplissage ...\n   sym ← Vrai\n   POUR i DE 1 A N FAIRE\n      POUR j DE 1 A N FAIRE\n         Si (M[i][j] ≠ M[j][i]) Alors sym ← Faux Finsi\n      FINPOUR\n   FINPOUR\n   Si sym Alors écrire(\"Symétrique\") Sinon écrire(\"Non symétrique\") Finsi\nFin"},
+ {td:"TD6 — Modules",t:"Procédure saisie + fonction factorielle + combinaison",
+  e:"Écrire une procédure « saisie » lisant un entier > 0, une fonction « factorielle » et une fonction « combinaison » C(n,p) = n! / (p!·(n−p)!).",
+  s:"PROCEDURE saisie(RES n : entier)\nDébut\n   Répéter écrire(\"Entier > 0 : \") ; lire(n) Jusqu'à (n > 0)\nFin\n\nFONCTION factorielle(DON n : entier) : entier\nVar i, f : entier\nDébut\n   f ← 1\n   POUR i DE 2 A n FAIRE f ← f * i FINPOUR\n   factorielle ← f\nFin\n\nFONCTION combinaison(DON n, p : entier) : entier\nDébut\n   combinaison ← factorielle(n) DIV (factorielle(p) * factorielle(n−p))\nFin\n\nRéutilisation : combinaison appelle 3 fois la fonction factorielle —\nc'est tout l'intérêt de la décomposition modulaire."},
+ {td:"TD6 — Modules",t:"Procédure « éclater » un tableau",
+  e:"Procédure qui éclate un tableau A d'entiers en deux tableaux : AP (positifs) et AN (négatifs).",
+  s:"PROCEDURE eclater(DON A : Tableau ; N : entier ;\n                  RES AP, AN : Tableau ; RES np, nn : entier)\nVar i : entier\nDébut\n   np ← 0 ; nn ← 0\n   POUR i DE 1 A N FAIRE\n      Si (A[i] ≥ 0) Alors\n         np ← np + 1 ; AP[np] ← A[i]\n      Sinon\n         nn ← nn + 1 ; AN[nn] ← A[i]\n      Finsi\n   FINPOUR\nFin\n\nnp et nn comptent et indexent les éléments rangés dans chaque tableau résultat\n(mode RES car ils sortent)."},
+ {td:"TD5 — Enreg. & Tableau",t:"Tableau d'étudiants : remplir + meilleur étudiant",
+  e:"Un étudiant a : matricule, nom, prénom, moyenne. Remplir un tableau de N étudiants puis chercher le meilleur (moyenne max).",
+  s:"TYPE Etudiant = ENREGISTREMENT\n   matricule : entier\n   nom, prénom : chaîne\n   moyenne : réel\nFIN ENREGISTREMENT\nVAR Tab : Tableau[1..N] d'Etudiant ; i, indMeilleur : entier\n\nDébut\n   POUR i DE 1 A N FAIRE\n      lire(Tab[i].matricule, Tab[i].nom, Tab[i].prénom, Tab[i].moyenne)\n   FINPOUR\n\n   indMeilleur ← 1\n   POUR i DE 2 A N FAIRE\n      Si (Tab[i].moyenne > Tab[indMeilleur].moyenne) Alors\n         indMeilleur ← i\n      Finsi\n   FINPOUR\n   écrire(\"Meilleur : \", Tab[indMeilleur].nom, \" \", Tab[indMeilleur].prénom,\n          \" (\", Tab[indMeilleur].moyenne, \")\")\nFin\n\nClé : on accède au champ d'un élément du tableau avec Tab[i].champ.\nOn garde l'INDICE du meilleur, pas une copie."},
+ {td:"TD5 — Enreg. & Tableau",t:"Gestion d'un panier (produits)",
+  e:"Déclarer Produit (id, marque, prix, qt_stock), Tab_Produit, Elem_Panier (id_Prod, qt_cmd), Tab_Panier ; écrire une fonction RechProd qui retourne l'indice d'un produit par son id, sinon −1.",
+  s:"TYPE Produit = ENREGISTREMENT\n   id : entier ; marque, modele : chaîne\n   prix : réel ; qt_stock : entier\nFIN ENREGISTREMENT\nTab_Produit = Tableau[1..MAX] de Produit\n\nElem_Panier = ENREGISTREMENT\n   id_Prod : entier ; qt_cmd : entier\nFIN ENREGISTREMENT\nTab_Panier = Tableau[1..MAX] de Elem_Panier\n\nFONCTION RechProd(DON TP : Tab_Produit ; N, id : entier) : entier\nVar i, res : entier\nDébut\n   res ← −1 ; i ← 1\n   Tant que (i ≤ N) ET (res = −1) Faire\n      Si (TP[i].id = id) Alors res ← i Finsi\n      i ← i + 1\n   FinTantQue\n   RechProd ← res\nFin\n\nIdée : recherche séquentielle sur le champ id d'un tableau d'enregistrements ;\non retourne l'indice trouvé ou −1."},
+ {td:"Type Examen — Récursivité",t:"Puissance : itérative, récursive + trace",
+  e:"Écrire une fonction itérative Puiss_It(x, n : entier) : entier et une fonction récursive Puiss_Rec(x, n : entier) : entier qui calculent x^n (n ≥ 0). Faire la trace de Puiss_Rec(2, 4).",
+  s:"FONCTION Puiss_It(DON x, n : entier) : entier\nVar i, p : entier\nDébut\n   p ← 1\n   POUR i DE 1 A n FAIRE p ← p * x FINPOUR\n   Puiss_It ← p\nFin\n\nFONCTION Puiss_Rec(DON x, n : entier) : entier\nDébut\n   SI (n = 0) ALORS Puiss_Rec ← 1            // cas de base : x^0 = 1\n   SINON Puiss_Rec ← x * Puiss_Rec(x, n−1)   // cas récursif\n   FINSI\nFin\n\nTrace de Puiss_Rec(2, 4) :\n  Puiss_Rec(2,4) = 2 * Puiss_Rec(2,3)\n  Puiss_Rec(2,3) = 2 * Puiss_Rec(2,2)\n  Puiss_Rec(2,2) = 2 * Puiss_Rec(2,1)\n  Puiss_Rec(2,1) = 2 * Puiss_Rec(2,0)\n  Puiss_Rec(2,0) = 1                  ← cas de base\nRemontée : 2*1=2 → 2*2=4 → 2*4=8 → 2*8=16.  Résultat : 16"},
+ {td:"Type Examen — Récursivité",t:"Inverser les chiffres d'un entier",
+  e:"Écrire une fonction récursive NbChiffres(N : entier) : entier qui compte les chiffres de N, et une fonction itérative Inverse(N : entier) : entier qui renvoie N avec ses chiffres inversés (ex : 1234 → 4321).",
+  s:"FONCTION NbChiffres(DON N : entier) : entier\nDébut\n   SI (N < 10) ALORS NbChiffres ← 1\n   SINON NbChiffres ← 1 + NbChiffres(N DIV 10)\n   FINSI\nFin\n\nFONCTION Inverse(DON N : entier) : entier\nVar r : entier\nDébut\n   r ← 0\n   TANT QUE (N > 0) FAIRE\n      r ← r * 10 + (N MOD 10)    // on ajoute le dernier chiffre à droite de r\n      N ← N DIV 10\n   FINTANTQUE\n   Inverse ← r\nFin\n\nEx : N=1234 → r: 4, 43, 432, 4321."},
+ {td:"Type Examen — Enreg. & Tableau",t:"Gestion d'une bibliothèque",
+  e:"Un livre a : code (chaîne), titre, auteur, année (entier), nbExemplaires (entier). On stocke N livres dans un tableau TabLivre. Écrire : (1) la déclaration des types ; (2) une fonction RechercherLivre par code (−1 si absent) ; (3) une procédure Emprunter(code) qui décrémente nbExemplaires si > 0.",
+  s:"TYPE Livre = ENREGISTREMENT\n   code, titre, auteur : chaîne\n   annee, nbExemplaires : entier\nFIN ENREGISTREMENT\nTabLivre = Tableau[1..100] de Livre\n\nFONCTION RechercherLivre(DON TL : TabLivre ; N : entier ; code : chaîne) : entier\nVar i, pos : entier\nDébut\n   pos ← −1 ; i ← 1\n   TANT QUE (i ≤ N) ET (pos = −1) FAIRE\n      SI (TL[i].code = code) ALORS pos ← i FINSI\n      i ← i + 1\n   FINTANTQUE\n   RechercherLivre ← pos\nFin\n\nPROCEDURE Emprunter(DONRES TL : TabLivre ; DON N : entier ; DON code : chaîne)\nVar p : entier\nDébut\n   p ← RechercherLivre(TL, N, code)\n   SI (p = −1) ALORS écrire(\"Livre inexistant\")\n   SINON\n      SI (TL[p].nbExemplaires > 0) ALORS\n         TL[p].nbExemplaires ← TL[p].nbExemplaires − 1\n         écrire(\"Emprunt enregistré\")\n      SINON écrire(\"Aucun exemplaire disponible\") FINSI\n   FINSI\nFin\n\nMême schéma que l'examen : recherche par code + mise à jour d'un champ (DONRES)."},
+ {td:"Type Examen — Enreg. & Tableau",t:"Meilleur étudiant par matière",
+  e:"Un étudiant a : nom, prénom, un tableau Notes[1..6] de réels (6 matières) et une moyenne. On a N étudiants dans TabEtud. Écrire une fonction MeilleurParMatiere(TE, N, m : entier) : entier qui retourne l'indice de l'étudiant ayant la meilleure note dans la matière numéro m.",
+  s:"TYPE Etudiant = ENREGISTREMENT\n   nom, prenom : chaîne\n   Notes : Tableau[1..6] de réel\n   moyenne : réel\nFIN ENREGISTREMENT\nTabEtud = Tableau[1..50] d'Etudiant\n\nFONCTION MeilleurParMatiere(DON TE : TabEtud ; N, m : entier) : entier\nVar i, ind : entier\nDébut\n   ind ← 1\n   POUR i DE 2 A N FAIRE\n      SI (TE[i].Notes[m] > TE[ind].Notes[m]) ALORS ind ← i FINSI\n   FINPOUR\n   MeilleurParMatiere ← ind\nFin\n\nAccès combiné tableau d'enregistrements + champ tableau : TE[i].Notes[m].\nMême logique que MeilleurAthlèteComp de l'examen."}
+];
+const exoList=document.getElementById('exoList');
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+exos.forEach((x,i)=>{
+  const d=document.createElement('div');d.className='accordion';
+  d.innerHTML='<div class="head"><span><span class="num">Ex.'+(i+1)+'</span>'+x.t+' <span class="chip">'+x.td+'</span></span><span class="arrow">▾</span></div>'+
+   '<div class="body"><p><strong>Énoncé.</strong> '+x.e+'</p>'+
+   '<button class="solution-toggle">👁 Voir la solution</button>'+
+   '<div class="solution-body"><pre>'+esc(x.s)+'</pre></div></div>';
+  d.querySelector('.head').onclick=()=>d.classList.toggle('open');
+  const btn=d.querySelector('.solution-toggle'),body=d.querySelector('.solution-body');
+  btn.onclick=(ev)=>{ev.stopPropagation();body.classList.toggle('show');btn.textContent=body.classList.contains('show')?'🙈 Masquer la solution':'👁 Voir la solution';};
+  exoList.appendChild(d);
+});
+
+/* ---------- EXAMEN CORRIGÉ ---------- */
+const examItems=[
+ {t:"Exercice 1 — Q1 : fonction itérative Somme_Chif_It",
+  e:"Écrire une fonction itérative Somme_Chif_It(N : entier) : entier qui calcule la somme des chiffres de N. Ex : N=1234 → 1+2+3+4 = 10.",
+  s:"FONCTION Somme_Chif_It(DON N : entier) : entier\nVar s : entier\nDébut\n   s ← 0\n   TANT QUE (N > 0) FAIRE\n      s ← s + (N MOD 10)     // chiffre des unités\n      N ← N DIV 10           // on enlève ce chiffre\n   FINTANTQUE\n   Somme_Chif_It ← s\nFin\n\nIdée : N MOD 10 donne le dernier chiffre, N DIV 10 supprime ce chiffre.\nOn boucle tant qu'il reste des chiffres (N > 0)."},
+ {t:"Exercice 1 — Q2 : fonction récursive Somme_Chif_Rec",
+  e:"Écrire une fonction récursive Somme_Chif_Rec(N : entier) : entier.",
+  s:"FONCTION Somme_Chif_Rec(DON N : entier) : entier\nDébut\n   SI (N = 0) ALORS\n      Somme_Chif_Rec ← 0                              // cas de base\n   SINON\n      Somme_Chif_Rec ← (N MOD 10) + Somme_Chif_Rec(N DIV 10)   // cas récursif\n   FINSI\nFin\n\nLe cas de base (N=0) arrête la récursion. Chaque appel ajoute le dernier\nchiffre (N MOD 10) à la somme des chiffres du reste (N DIV 10)."},
+ {t:"Exercice 1 — Q3 : trace d'exécution pour N = 1234",
+  e:"Faire la trace d'exécution de Somme_Chif_Rec pour N = 1234.",
+  s:"Phase de DESCENTE (empilement des appels) :\n  Somme_Chif_Rec(1234) = 4 + Somme_Chif_Rec(123)\n  Somme_Chif_Rec(123)  = 3 + Somme_Chif_Rec(12)\n  Somme_Chif_Rec(12)   = 2 + Somme_Chif_Rec(1)\n  Somme_Chif_Rec(1)    = 1 + Somme_Chif_Rec(0)\n  Somme_Chif_Rec(0)    = 0                  ← cas de base\n\nPhase de REMONTÉE (calcul des retours) :\n  Somme_Chif_Rec(0)    → 0\n  Somme_Chif_Rec(1)    → 1 + 0 = 1\n  Somme_Chif_Rec(12)   → 2 + 1 = 3\n  Somme_Chif_Rec(123)  → 3 + 3 = 6\n  Somme_Chif_Rec(1234) → 4 + 6 = 10\n\nRésultat final : 10"},
+ {t:"Problème Q1 : procédure SaisirCompetition",
+  e:"Écrire une procédure SaisirCompetition(C : Competition) qui saisit toutes les informations d'une compétition C ; le nombre de participants vaut 0 au début.",
+  s:"PROCEDURE SaisirCompetition(RES C : Competition)\nDébut\n   écrire(\"Code : \")  ; lire(C.code)\n   écrire(\"Nom : \")   ; lire(C.nom)\n   écrire(\"Lieu : \")  ; lire(C.lieu)\n   écrire(\"Date (j m a) : \") ; lire(C.dateComp.j, C.dateComp.m, C.dateComp.a)\n   C.nbPart ← 0                 // 0 participant au départ\nFin\n\nMode RES : C est entièrement produit par la procédure (sortie).\nNoter l'accès au champ imbriqué de la date : C.dateComp.j"},
+ {t:"Problème Q2 : fonction RechercherCompetition",
+  e:"Écrire une fonction RechercherCompetition(TC : TabComp, N : entier, id : chaine) : entier retournant la position de la compétition de code id, ou −1 si elle n'existe pas.",
+  s:"FONCTION RechercherCompetition(DON TC : TabComp ; N : entier ; id : chaine) : entier\nVar i, pos : entier\nDébut\n   pos ← -1 ; i ← 1\n   TANT QUE (i ≤ N) ET (pos = -1) FAIRE\n      SI (TC[i].code = id) ALORS pos ← i FINSI\n      i ← i + 1\n   FINTANTQUE\n   RechercherCompetition ← pos\nFin\n\nRecherche séquentielle sur le champ code ; on s'arrête dès qu'on a trouvé\n(pos ≠ -1). Tous les paramètres sont en entrée → DON."},
+ {t:"Problème Q3 : procédure RemplirTabCompetitions (codes distincts)",
+  e:"Écrire une procédure RemplirTabCompetitions(TC : TabComp, N : entier) remplissant TC par N compétitions (N saisi au clavier). Les codes doivent être distincts.",
+  s:"PROCEDURE RemplirTabCompetitions(RES TC : TabComp ; RES N : entier)\nVar i : entier ; C : Competition\nDébut\n   écrire(\"Nombre de compétitions : \") ; lire(N)\n   POUR i DE 1 A N FAIRE\n      RÉPÉTER\n         SaisirCompetition(C)\n      JUSQU'À (RechercherCompetition(TC, i-1, C.code) = -1)\n      // on accepte C seulement si son code n'existe pas déjà dans TC[1..i-1]\n      TC[i] ← C\n   FINPOUR\nFin\n\nClé : pour garantir l'unicité, on RÉ-SAISIT tant que le code existe déjà\nparmi les i-1 compétitions déjà enregistrées (réutilisation de Q1 et Q2)."},
+ {t:"Problème Q4 : procédure SaisirAthlete",
+  e:"Écrire SaisirAthlete(A : Athlete, TC : TabComp, N : entier) : saisir les infos de l'athlète et nbComp ; remplir TCmp par les codes (en vérifiant leur existence dans TC) ; mettre à jour nbPart de chaque compétition ; remplir TS par les scores.",
+  s:"PROCEDURE SaisirAthlete(RES A : Athlete ; DONRES TC : TabComp ; DON N : entier)\nVar i, pos : entier ; code : chaine\nDébut\n   écrire(\"Id : \")     ; lire(A.idAth)\n   écrire(\"Nom : \")    ; lire(A.nom)\n   écrire(\"Prénom : \") ; lire(A.prenom)\n   écrire(\"Nombre de compétitions : \") ; lire(A.nbComp)\n   POUR i DE 1 A A.nbComp FAIRE\n      RÉPÉTER\n         écrire(\"Code compétition \", i, \" : \") ; lire(code)\n         pos ← RechercherCompetition(TC, N, code)\n      JUSQU'À (pos ≠ -1)                 // le code doit exister dans TC\n      A.TCmp[i] ← code\n      TC[pos].nbPart ← TC[pos].nbPart + 1   // MAJ du nb de participants\n      écrire(\"Score obtenu : \") ; lire(A.TS[i])\n   FINPOUR\nFin\n\nModes : A = RES (produit), TC = DONRES (on modifie nbPart → entrée + sortie),\nN = DON. On réutilise RechercherCompetition pour valider chaque code."},
+ {t:"Problème Q5 : fonction calculerMoyenne",
+  e:"Écrire calculerMoyenne(A : Athlete) : réel calculant la moyenne de l'athlète à partir de ses scores.",
+  s:"FONCTION calculerMoyenne(DON A : Athlete) : réel\nVar i : entier ; somme : réel\nDébut\n   somme ← 0\n   POUR i DE 1 A A.nbComp FAIRE\n      somme ← somme + A.TS[i]\n   FINPOUR\n   SI (A.nbComp > 0) ALORS\n      calculerMoyenne ← somme / A.nbComp\n   SINON\n      calculerMoyenne ← 0           // évite la division par zéro\n   FINSI\nFin"},
+ {t:"Problème Q6 : procédure RemplirTabAthlete",
+  e:"Écrire RemplirTabAthlete(TA : TabAth, NA : entier, TC : TabComp, NC : entier) remplissant TA par NA athlètes et leurs moyennes.",
+  s:"PROCEDURE RemplirTabAthlete(RES TA : TabAth ; DON NA : entier ;\n                            DONRES TC : TabComp ; DON NC : entier)\nVar i : entier\nDébut\n   POUR i DE 1 A NA FAIRE\n      SaisirAthlete(TA[i], TC, NC)            // saisie d'un athlète\n      TA[i].Moyenne ← calculerMoyenne(TA[i])  // calcul et stockage de sa moyenne\n   FINPOUR\nFin\n\nTC est DONRES car SaisirAthlete met à jour nbPart des compétitions.\nOn combine Q4 (saisie) et Q5 (moyenne)."},
+ {t:"Problème Q7 : fonction MeilleurAthlète",
+  e:"Écrire MeilleurAthlète(TA : TabAth, NA : entier) : entier retournant l'indice de l'athlète ayant la moyenne la plus élevée.",
+  s:"FONCTION MeilleurAthlète(DON TA : TabAth ; NA : entier) : entier\nVar i, ind : entier\nDébut\n   ind ← 1\n   POUR i DE 2 A NA FAIRE\n      SI (TA[i].Moyenne > TA[ind].Moyenne) ALORS ind ← i FINSI\n   FINPOUR\n   MeilleurAthlète ← ind\nFin\n\nOn garde l'INDICE du maximum (pas une copie de l'athlète)."},
+ {t:"Problème Q8 : fonction MeilleurAthlèteComp",
+  e:"Écrire MeilleurAthlèteComp(TA : TabAth, NA : entier, codeComp : chaine) : entier déterminant le meilleur athlète ayant participé à la compétition codeComp.",
+  s:"FONCTION MeilleurAthlèteComp(DON TA : TabAth ; NA : entier ; codeComp : chaine) : entier\nVar i, j, ind : entier ; meilleurScore, score : réel ; trouve : booléen\nDébut\n   ind ← -1 ; meilleurScore ← -1\n   POUR i DE 1 A NA FAIRE\n      // l'athlète i a-t-il participé à codeComp ? on cherche dans son TCmp\n      j ← 1 ; trouve ← Faux\n      TANT QUE (j ≤ TA[i].nbComp) ET (NON trouve) FAIRE\n         SI (TA[i].TCmp[j] = codeComp) ALORS trouve ← Vrai\n         SINON j ← j + 1 FINSI\n      FINTANTQUE\n      SI trouve ALORS                       // j = indice de cette compétition\n         score ← TA[i].TS[j]                 // son score dans codeComp\n         SI (score > meilleurScore) ALORS\n            meilleurScore ← score ; ind ← i\n         FINSI\n      FINSI\n   FINPOUR\n   MeilleurAthlèteComp ← ind\nFin\n\nPour chaque athlète : on cherche codeComp dans TCmp ; si trouvé à l'indice j,\nson score est TS[j]. On garde l'indice du meilleur score. -1 si personne n'a participé."},
+ {t:"Problème Q9 : algorithme principal",
+  e:"Sans réécrire les types, écrire un algorithme principal qui : remplit T1 par N compétitions ; remplit T2 par NB athlètes ; affiche le nom et prénom du meilleur athlète ; affiche pour chaque compétition le nom et prénom du meilleur athlète.",
+  s:"ALGORITHME GestionClubSportif\nVar T1 : TabComp ; T2 : TabAth ; N, NB, i, indM, indMC : entier\nDébut\n   RemplirTabCompetitions(T1, N)              // T1 ← N compétitions (Q3)\n   écrire(\"Nombre d'athlètes : \") ; lire(NB)\n   RemplirTabAthlete(T2, NB, T1, N)           // T2 ← NB athlètes (Q6)\n\n   indM ← MeilleurAthlète(T2, NB)             // (Q7)\n   écrire(\"Meilleur athlète : \", T2[indM].nom, \" \", T2[indM].prenom)\n\n   POUR i DE 1 A N FAIRE                       // meilleur par compétition (Q8)\n      indMC ← MeilleurAthlèteComp(T2, NB, T1[i].code)\n      SI (indMC ≠ -1) ALORS\n         écrire(\"Pour la compétition \", T1[i].nom, \", le meilleur athlète est \",\n                T2[indMC].nom, \" \", T2[indMC].prenom)\n      FINSI\n   FINPOUR\nFin\n\nL'algorithme principal se contente d'ENCHAÎNER les sous-programmes déjà écrits\n(Q3, Q6, Q7, Q8) — c'est tout l'intérêt de la décomposition modulaire."}
+];
+const examList=document.getElementById('examList');
+examItems.forEach((x,i)=>{
+  const d=document.createElement('div');d.className='accordion';
+  d.innerHTML='<div class="head"><span><span class="num">'+(i+1)+'.</span>'+x.t+'</span><span class="arrow">▾</span></div>'+
+   '<div class="body"><p><strong>Énoncé.</strong> '+x.e+'</p>'+
+   '<button class="solution-toggle">👁 Voir la correction</button>'+
+   '<div class="solution-body"><pre>'+esc(x.s)+'</pre></div></div>';
+  d.querySelector('.head').onclick=()=>d.classList.toggle('open');
+  const btn=d.querySelector('.solution-toggle'),body=d.querySelector('.solution-body');
+  btn.onclick=(ev)=>{ev.stopPropagation();body.classList.toggle('show');btn.textContent=body.classList.contains('show')?'🙈 Masquer la correction':'👁 Voir la correction';};
+  examList.appendChild(d);
+});
+</script>
+</body>
+</html>
